@@ -3,70 +3,58 @@
 
 import { DROP_TARGET_ROW, SHOOTER_LANE } from '../table/layout.js';
 import { flipperTip } from '../physics/flipper.js';
-import { COLORS } from './palette.js';
-import { withAlpha, drawGlow, drawLabel, blink } from './brush.js';
-
-const PLANETS = [
-  { core: '#ff9a7a', rim: '#a3182f', glow: COLORS.rose },     // Ember
-  { core: '#a8fff0', rim: '#0b6f78', glow: COLORS.teal },     // Tide
-  { core: '#fff6c2', rim: '#e07a00', glow: COLORS.amber },    // Sol
-];
+import { COLORS, PLANETS } from './palette.js';
+import { withAlpha, drawGlow, drawLabel, drawPlanet, blink } from './brush.js';
 
 export function drawBumpers(ctx, game, lamps) {
   const missionLit = lamps.bumpers && blink(game.time, 0.4);
   for (const bumper of game.table.bumpers) {
     const planet = PLANETS[bumper.index];
     const { x, y, r, flash } = bumper;
+    // Each planet's atmosphere glows all the time and flares when it kicks.
+    drawGlow(ctx, x, y, r * 2.5, planet.glow, Math.max(0.3, flash, missionLit ? 0.75 : 0));
     if (bumper.index === 2) {
       // Sol's corona turns slowly.
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(game.time * 0.4);
-      ctx.strokeStyle = withAlpha(COLORS.amber, 0.55 + flash * 0.4);
+      ctx.strokeStyle = withAlpha(COLORS.amber, 0.6 + flash * 0.4);
       ctx.lineWidth = 3;
       for (let ray = 0; ray < 12; ray++) {
         ctx.rotate(Math.PI / 6);
         ctx.beginPath();
-        ctx.moveTo(r + 4, 0);
-        ctx.lineTo(r + 12 + (ray % 2) * 5 + flash * 6, 0);
+        ctx.moveTo(r + 5, 0);
+        ctx.lineTo(r + 13 + (ray % 2) * 6 + flash * 7, 0);
         ctx.stroke();
       }
       ctx.restore();
     }
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.beginPath();
-    ctx.arc(x + 4, y + 6, r + 2, 0, Math.PI * 2);
+    ctx.arc(x + 5, y + 7, r + 2, 0, Math.PI * 2);
     ctx.fill();
     // The brass skirt, then the planet cap, which swells when it kicks.
-    ctx.fillStyle = COLORS.brassDark;
+    const skirt = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+    skirt.addColorStop(0, COLORS.brassLight);
+    skirt.addColorStop(0.5, COLORS.brass);
+    skirt.addColorStop(1, COLORS.brassDark);
+    ctx.fillStyle = skirt;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = COLORS.brassLight;
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#2a1a06';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
-    const capRadius = r - 7 + flash * 4;
-    const cap = ctx.createRadialGradient(x - capRadius * 0.35, y - capRadius * 0.4, 2, x, y, capRadius);
-    cap.addColorStop(0, '#ffffff');
-    cap.addColorStop(0.3, planet.core);
-    cap.addColorStop(1, planet.rim);
-    ctx.fillStyle = cap;
-    ctx.beginPath();
-    ctx.arc(x, y, capRadius, 0, Math.PI * 2);
-    ctx.fill();
-    // Cloud bands across the cap.
-    ctx.save();
-    ctx.clip();
-    ctx.strokeStyle = withAlpha(planet.rim, 0.55);
-    ctx.lineWidth = 3;
-    for (const band of [-9, 2, 12]) {
+    drawPlanet(ctx, x, y, r - 6 + flash * 4, planet);
+    if (flash > 0) {
+      // The kick sends a ring of light out across the table.
+      ctx.strokeStyle = withAlpha(planet.glow, flash * 0.9);
+      ctx.lineWidth = 2 + flash * 3;
       ctx.beginPath();
-      ctx.ellipse(x, y + band, capRadius * 1.2, 7, -0.25, 0, Math.PI);
+      ctx.arc(x, y, r + (1 - flash) * 46, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.restore();
-    if (flash > 0 || missionLit) drawGlow(ctx, x, y, r * 2.6, planet.glow, Math.max(flash, missionLit ? 0.7 : 0));
-    drawLabel(ctx, bumper.name, x, y + r + 11, 10, withAlpha(COLORS.brassLight, 0.9), { spacing: 2 });
+    drawLabel(ctx, bumper.name, x, y + r + 13, 10, COLORS.brassLight, { spacing: 3, outline: 'rgba(3,4,14,0.8)', outlineWidth: 3 });
   }
 }
 

@@ -2,12 +2,13 @@
 // slope, and a ball that reaches the top is lifted onto a wire rail that carries it over the table and drops
 // it into the inlane on the same side, feeding the flipper for the next shot.
 
-import { RAMP_ROUTES } from './layout.js';
+import { RAMP_ROUTES, TABLE } from './layout.js';
 
-const ENTRY_SLOPE = 2600;      // extra downhill pull inside the entry lane, on top of the table's own slope
+const ENTRY_SLOPE = 3400;      // extra downhill pull inside the entry lane, on top of the table's own slope
 const ENTRY_HALF_WIDTH = 14;
-const RAIL_CRUISE_SPEED = 560;
-const RAIL_EXIT_SPEED = 280;
+// On the wire the ball coasts: it slows on the way up the table and gathers speed on the way back down.
+const RAIL_PULL = 0.34;        // the share of the table's slope the nearly level wire has
+const RAIL_SPEED = { least: 300, most: 1100, exit: 620 };
 
 /** A smooth curve through the rail's control points (Catmull-Rom), with the distance along it at each sample. */
 function smoothRail(points, samplesPerSpan = 10) {
@@ -72,9 +73,10 @@ export function tryEnterRamp(table, ramp, ball) {
   if (climb < ramp.length - 8) return false;
   const climbSpeed = ball.vx * ramp.upX + ball.vy * ramp.upY;
   if (climbSpeed < 60) return false;
-  ball.rail = { ramp, at: 0, speed: Math.min(1100, Math.max(RAIL_CRUISE_SPEED, climbSpeed)) };
+  ball.rail = { ramp, at: 0, speed: Math.min(RAIL_SPEED.most, Math.max(520, climbSpeed)) };
   ball.vx = 0;
   ball.vy = 0;
+  ball.spin = 0;
   ramp.flash = 1;
   ramp.shots++;
   table.events.push({ type: 'ramp', side: ramp.side, x: ramp.top[0], y: ramp.top[1] });
@@ -94,16 +96,18 @@ export function pointOnRail(ramp, distance, out) {
   return out;
 }
 
-/** Carries a ball along its rail, easing to cruising speed, and drops it back on the playfield at the end. */
+/** Rolls a ball along its rail under the table's slope and drops it back on the playfield at the end. */
 export function rideRamp(table, ball, dt) {
   const ride = ball.rail;
-  ride.speed += (RAIL_CRUISE_SPEED - ride.speed) * Math.min(1, 2.5 * dt);
+  const fromY = ball.y;
   ride.at += ride.speed * dt;
   pointOnRail(ride.ramp, ride.at, ball);
+  const downhill = (ball.y - fromY) / (ride.speed * dt);
+  ride.speed = Math.min(RAIL_SPEED.most, Math.max(RAIL_SPEED.least, ride.speed + TABLE.gravity * RAIL_PULL * downhill * dt));
   if (ride.at < ride.ramp.railLength) return;
   ball.rail = null;
   ball.vx = 0;
-  ball.vy = RAIL_EXIT_SPEED;
+  ball.vy = Math.min(ride.speed, RAIL_SPEED.exit);
   table.events.push({ type: 'rampReturn', side: ride.ramp.side, x: ball.x, y: ball.y });
 }
 

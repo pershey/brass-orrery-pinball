@@ -1,11 +1,16 @@
 // Ball collisions: against a point or round obstacle, against a wall, and ball against ball.
-// A hit pushes the ball out of the obstacle and reflects the part of its velocity that points into it.
+// A hit pushes the ball out of the obstacle and reflects the part of its velocity that points into it; the
+// surface's grip then drags the ball's skin along with it, which turns sliding into spin and spin into swerve.
 
 import { closestPointOnWall } from './shapes.js';
 
 // Impacts slower than this do not bounce, so a ball can settle on a flipper and roll instead of buzzing.
 const REST_SPEED = 55;
-const BALL_TO_BALL_BOUNCE = 0.85;
+const BALL_TO_BALL_BOUNCE = 0.9;
+// How hard each material holds the ball's skin (its friction coefficient).
+export const GRIP = { polished: 0.03, metal: 0.1, rubber: 0.55 };
+// A solid sphere that stops slipping gives up 2/7 of the slip speed from its travel and the rest from its spin.
+const ROLLING_SHARE = 2 / 7;
 
 const hit = { x: 0, y: 0, t: 0 };
 
@@ -16,7 +21,7 @@ export const lastNormal = { x: 0, y: -1 };
  * Collides the ball with a round obstacle at (px, py) whose surface moves at (surfaceVx, surfaceVy).
  * Returns the closing speed of the impact, 0 for a resting touch, or -1 when they do not touch.
  */
-export function bounceBallOffPoint(ball, px, py, radius, bounce, surfaceVx = 0, surfaceVy = 0) {
+export function bounceBallOffPoint(ball, px, py, radius, bounce, grip = GRIP.metal, surfaceVx = 0, surfaceVy = 0) {
   const dx = ball.x - px;
   const dy = ball.y - py;
   const reach = ball.r + radius;
@@ -32,8 +37,16 @@ export function bounceBallOffPoint(ball, px, py, radius, bounce, surfaceVx = 0, 
   const closing = (ball.vx - surfaceVx) * nx + (ball.vy - surfaceVy) * ny;
   if (closing >= 0) return 0;
   const restitution = -closing > REST_SPEED ? bounce : 0;
-  ball.vx -= (1 + restitution) * closing * nx;
-  ball.vy -= (1 + restitution) * closing * ny;
+  const push = -(1 + restitution) * closing;
+  ball.vx += push * nx;
+  ball.vy += push * ny;
+  // Friction: how fast the ball's skin slips along the surface, and the pull that slows it, no more than grip allows.
+  const slip = (ball.vx - surfaceVx) * -ny + (ball.vy - surfaceVy) * nx - ball.spin * ball.r;
+  const limit = grip * push;
+  const drag = Math.max(-limit, Math.min(limit, -slip * ROLLING_SHARE));
+  ball.vx -= drag * ny;
+  ball.vy += drag * nx;
+  ball.spin -= (drag * 2.5) / ball.r;
   return -closing;
 }
 
@@ -45,7 +58,7 @@ export function bounceBallOffWall(ball, wall) {
     if (side <= 0 || ball.vx * wall.passX + ball.vy * wall.passY > 0) return -1;
   }
   closestPointOnWall(wall, ball.x, ball.y, hit);
-  return bounceBallOffPoint(ball, hit.x, hit.y, 0, wall.bounce);
+  return bounceBallOffPoint(ball, hit.x, hit.y, 0, wall.bounce, wall.grip);
 }
 
 /** Two balls of equal mass: separate them and exchange the velocity along the line between them. */

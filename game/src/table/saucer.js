@@ -3,8 +3,8 @@
 
 import { SAUCER_SPOT } from './layout.js';
 
-const CATCH_RADIUS = 10;
-const CATCH_MAX_SPEED = 1300;
+const CATCH_RADIUS = 12;
+const CATCH_MAX_SPEED = 2300;   // the cup's backstop holds all but the hardest shots
 const EJECT_VELOCITY = [-250, 300];
 const REARM_DELAY = 0.6;
 

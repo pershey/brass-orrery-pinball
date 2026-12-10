@@ -1,10 +1,10 @@
 // Pop bumpers, the three planets at the top of the table: a ball that touches one is thrown straight back out.
 
-import { bounceBallOffPoint, lastNormal } from '../physics/collide.js';
+import { bounceBallOffPoint, lastNormal, GRIP } from '../physics/collide.js';
 import { BUMPER_SPOTS } from './layout.js';
 
-const BUMPER_RADIUS = 30;
-const BUMPER_KICK = 820;
+const BUMPER_RADIUS = 32;
+const BUMPER_KICK = 1000;
 const TRIGGER_SPEED = 30;
 
 export function createBumpers() {
@@ -14,7 +14,7 @@ export function createBumpers() {
 /** Bounces the ball off any bumper it touches and fires the bumper's kick. */
 export function touchBumpers(table, ball) {
   for (const bumper of table.bumpers) {
-    const impact = bounceBallOffPoint(ball, bumper.x, bumper.y, bumper.r, 0.4);
+    const impact = bounceBallOffPoint(ball, bumper.x, bumper.y, bumper.r, 0.5, GRIP.rubber);
     if (impact < TRIGGER_SPEED) continue;
     const outward = ball.vx * lastNormal.x + ball.vy * lastNormal.y;
     const boost = Math.max(0, BUMPER_KICK - outward);

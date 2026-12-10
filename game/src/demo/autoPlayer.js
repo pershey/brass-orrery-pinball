@@ -40,7 +40,7 @@ export function autoPlay(player, game, dt) {
       if (ball.rail || ball.heldBy || !ballReachesFlipper(player, flipper, ball)) continue;
       input[side] = true;
       player.hold[side] = FLIP_HOLD;
-      player.aim[side] = player.rng.range(24, 74);
+      player.aim[side] = player.rng.range(24, 82);
       break;
     }
   }

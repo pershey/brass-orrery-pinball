@@ -2,14 +2,15 @@
 // so a hit near the tip is fast, a hit near the pivot is slow, and a raised flipper holds a ball still.
 
 import { closestPointOnSegment } from './shapes.js';
-import { bounceBallOffPoint } from './collide.js';
+import { bounceBallOffPoint, GRIP } from './collide.js';
 
 export const FLIPPER_LENGTH = 84;
-const SWING_UP = 22;    // radians a second while the button is held: the full stroke takes 45 ms
-const SWING_DOWN = 12;  // the return spring is slower
+// The coil accelerates the bat, so a ball met early in the stroke is passed softly and one met late is hit hard.
+const COIL = { pull: 2000, top: 32 };     // radians a second squared, and the fastest the bat turns: a 36 ms stroke
+const SPRING = { pull: 500, top: 13 };    // the return spring is slower
 const REST_DROOP = 0.48;
-const RAISED_LIFT = 0.52;
-const RUBBER_BOUNCE = 0.28;
+const RAISED_LIFT = 0.42;
+const RUBBER_BOUNCE = 0.36;
 
 const hit = { x: 0, y: 0, t: 0 };
 
@@ -28,14 +29,20 @@ export function createFlipper(side, pivotX, pivotY) {
   };
 }
 
-/** Turns the flipper toward its raised or rest angle and records how fast it turned. */
+/** Drives the flipper toward its raised or rest angle, speeding up until it meets the stop. */
 export function swingFlipper(flipper, dt) {
+  const drive = flipper.pressed ? COIL : SPRING;
   const target = flipper.pressed ? flipper.raised : flipper.rest;
-  const rate = (flipper.pressed ? SWING_UP : SWING_DOWN) * dt;
   const gap = target - flipper.angle;
-  const step = gap > rate ? rate : gap < -rate ? -rate : gap;
-  flipper.angle += step;
-  flipper.spin = step / dt;
+  if (gap === 0) {
+    flipper.spin = 0;
+    return;
+  }
+  const toward = Math.sign(gap);
+  // A bat still turning the other way is stopped first, then driven.
+  const speed = Math.min(drive.top, Math.max(0, flipper.spin * toward) + drive.pull * dt);
+  flipper.angle = speed * dt >= Math.abs(gap) ? target : flipper.angle + speed * dt * toward;
+  flipper.spin = speed * toward;
 }
 
 export function flipperTip(flipper, angle = flipper.angle) {
@@ -53,5 +60,5 @@ export function strikeBallWithFlipper(ball, flipper) {
   const radius = flipper.baseRadius + (flipper.tipRadius - flipper.baseRadius) * hit.t;
   const armX = hit.x - flipper.pivotX;
   const armY = hit.y - flipper.pivotY;
-  return bounceBallOffPoint(ball, hit.x, hit.y, radius, RUBBER_BOUNCE, -flipper.spin * armY, flipper.spin * armX);
+  return bounceBallOffPoint(ball, hit.x, hit.y, radius, RUBBER_BOUNCE, GRIP.rubber, -flipper.spin * armY, flipper.spin * armX);
 }

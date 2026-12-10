@@ -1,131 +1,138 @@
-// The cabinet around the table: walnut, two brass-framed panels and the title plate. Painted once.
+// Everything around the table that never changes: the night sky the table floats in, the glass cards of the
+// two panels with their headings, the title and the key guide. Painted once.
 
-import { SCREEN, TABLE_X, LEFT_PANEL, RIGHT_PANEL } from './view.js';
-import { COLORS, FONTS } from './palette.js';
-import { drawLabel, withAlpha, roundedRect } from './brush.js';
+import { SCREEN, LEFT_PANEL, CARDS } from './view.js';
+import { COLORS, FONTS, PLANETS } from './palette.js';
+import { drawLabel, withAlpha, roundedRect, paintSky, drawPlanet, drawGlassPlate, drawGlow } from './brush.js';
 
-function paintWood(ctx) {
-  const wood = ctx.createLinearGradient(0, 0, SCREEN.width, SCREEN.height);
-  wood.addColorStop(0, '#2a180c');
-  wood.addColorStop(0.5, COLORS.walnut);
-  wood.addColorStop(1, '#120a05');
-  ctx.fillStyle = wood;
+const CLOUDS = [
+  [210, 150, 520, COLORS.violet, 0.5], [1400, 230, 560, COLORS.ocean, 0.42], [1330, 860, 480, COLORS.magenta, 0.34],
+  [320, 760, 460, COLORS.indigo, 0.5], [800, 480, 620, COLORS.night, 0.8],
+];
+
+function paintSpace(ctx) {
+  ctx.fillStyle = COLORS.space;
   ctx.fillRect(0, 0, SCREEN.width, SCREEN.height);
-  // Grain: long faint streaks.
-  ctx.strokeStyle = 'rgba(255,200,140,0.035)';
-  ctx.lineWidth = 2;
-  for (let y = 6; y < SCREEN.height; y += 9) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(400, y + 10 * Math.sin(y), 1100, y - 12 * Math.cos(y * 0.7), SCREEN.width, y + 4);
-    ctx.stroke();
+  paintSky(ctx, SCREEN.width, SCREEN.height, CLOUDS, 900, 2718);
+  // A ringed giant rises in the lower left corner, and a moon hangs at the upper right.
+  ctx.strokeStyle = withAlpha(COLORS.brassLight, 0.22);
+  ctx.lineWidth = 16;
+  ctx.beginPath();
+  ctx.ellipse(40, 1010, 440, 78, -0.38, Math.PI * 0.9, Math.PI * 2.1);
+  ctx.stroke();
+  drawPlanet(ctx, 40, 1010, 250, { core: '#d9b48a', rim: '#4a2358' });
+  drawPlanet(ctx, 1560, 46, 34, { core: '#dfe6f0', rim: '#3a4a6a' });
+}
+
+function paintCards(ctx) {
+  for (const side of [CARDS.left, CARDS.right]) {
+    for (const card of Object.values(side)) {
+      if (Array.isArray(card)) drawGlassPlate(ctx, side.x, card[0], side.width, card[1]);
+    }
   }
 }
 
-function paintPanelFrame(ctx, x, width) {
-  roundedRect(ctx, x + 14, 14, width - 28, SCREEN.height - 28, 18);
-  const glass = ctx.createLinearGradient(x, 0, x + width, SCREEN.height);
-  glass.addColorStop(0, '#141018');
-  glass.addColorStop(1, '#07060a');
-  ctx.fillStyle = glass;
-  ctx.fill();
-  ctx.strokeStyle = COLORS.brassDark;
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  ctx.strokeStyle = COLORS.brass;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  roundedRect(ctx, x + 24, 24, width - 48, SCREEN.height - 48, 12);
-  ctx.strokeStyle = withAlpha(COLORS.brass, 0.35);
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-}
-
-/** A little orrery: rings and planets, behind the title. */
+/** The orrery behind the title: a sun, tilted brass rings and a planet on each. */
 function paintEmblem(ctx, x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.strokeStyle = withAlpha(COLORS.brass, 0.5);
+  drawGlow(ctx, x, y, 150, COLORS.amber, 0.5);
   ctx.lineWidth = 2;
-  for (const [radius, tilt] of [[150, 0.32], [108, 0.28], [66, 0.24]]) {
+  [[176, 0.3], [128, 0.27], [80, 0.24]].forEach(([radius, tilt], ring) => {
+    ctx.strokeStyle = withAlpha(COLORS.brass, 0.75 - ring * 0.12);
     ctx.beginPath();
-    ctx.ellipse(0, 0, radius, radius * tilt, -0.12, 0, Math.PI * 2);
+    ctx.ellipse(x, y, radius, radius * tilt, -0.12, 0, Math.PI * 2);
     ctx.stroke();
-  }
-  const planets = [[-146, -8, 9, COLORS.teal], [96, 22, 7, COLORS.rose], [50, -19, 5, COLORS.cyan], [-70, 17, 6, COLORS.amber]];
-  for (const [px, py, radius, color] of planets) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(px, py, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
+  });
+  [[-172, -6, 11], [112, 26, 9], [-84, 18, 7]].forEach(([px, py, radius], index) => drawPlanet(ctx, x + px, y + py, radius, PLANETS[index]));
 }
 
 function paintTitle(ctx) {
   const centre = LEFT_PANEL.x + LEFT_PANEL.width / 2;
-  paintEmblem(ctx, centre, 118);
-  const gold = ctx.createLinearGradient(0, 50, 0, 170);
-  gold.addColorStop(0, COLORS.brassLight);
-  gold.addColorStop(0.55, COLORS.brass);
-  gold.addColorStop(1, '#a8741f');
-  drawLabel(ctx, 'BRASS', centre, 84, 64, gold, { font: FONTS.title, spacing: 8, outline: '#1a0f04', outlineWidth: 8 });
-  drawLabel(ctx, 'ORRERY', centre, 146, 64, gold, { font: FONTS.title, spacing: 8, outline: '#1a0f04', outlineWidth: 8 });
-  drawLabel(ctx, 'A PINBALL TABLE OF THE HEAVENS', centre, 196, 17, COLORS.dim, { spacing: 3 });
+  paintEmblem(ctx, centre, 104);
+  const gold = ctx.createLinearGradient(0, 40, 0, 160);
+  gold.addColorStop(0, '#fff6cf');
+  gold.addColorStop(0.5, COLORS.brass);
+  gold.addColorStop(1, '#9a6a1c');
+  for (const [word, y] of [['BRASS', 76], ['ORRERY', 134]]) {
+    drawLabel(ctx, word, centre + 5, y, 58, gold, { font: FONTS.title, spacing: 10, outline: 'rgba(8,5,20,0.9)', outlineWidth: 9 });
+  }
+  drawLabel(ctx, 'A PINBALL TABLE OF THE HEAVENS', centre + 2, 182, 15, withAlpha(COLORS.brassLight, 0.8), { spacing: 4, weight: 'normal' });
 }
 
-function paintHeading(ctx, text, x, y, width) {
-  drawLabel(ctx, text, x, y, 22, COLORS.brass, { align: 'left', spacing: 4 });
-  ctx.strokeStyle = withAlpha(COLORS.brass, 0.45);
-  ctx.lineWidth = 2;
+/** A card's heading: a four-pointed star, the words, and a hairline that fades away to the right. */
+function paintHeading(ctx, text, card, side) {
+  const x = side.x + 22;
+  const y = card[0] + 28;
+  ctx.fillStyle = COLORS.brassLight;
   ctx.beginPath();
-  ctx.moveTo(x, y + 17);
-  ctx.lineTo(x + width, y + 17);
+  for (let point = 0; point < 8; point++) {
+    const reach = point % 2 === 0 ? 8 : 2.4;
+    ctx.lineTo(x + 7 + Math.cos((point * Math.PI) / 4) * reach, y + Math.sin((point * Math.PI) / 4) * reach);
+  }
+  ctx.fill();
+  ctx.save();
+  ctx.font = `bold 18px ${FONTS.label}`;
+  ctx.letterSpacing = '5px';
+  const width = ctx.measureText(text).width;
+  ctx.restore();
+  drawLabel(ctx, text, x + 24, y + 1, 18, COLORS.brass, { align: 'left', spacing: 5 });
+  const line = ctx.createLinearGradient(x + 36 + width, 0, side.x + side.width - 22, 0);
+  line.addColorStop(0, withAlpha(COLORS.brass, 0.7));
+  line.addColorStop(1, withAlpha(COLORS.brass, 0));
+  ctx.fillStyle = line;
+  ctx.fillRect(x + 36 + width, y - 0.75, side.x + side.width - 58 - x - width, 1.5);
+}
+
+/** A key cap with its legend; returns the x just past it. */
+function paintKey(ctx, legend, x, y) {
+  const width = Math.max(30, 16 + legend.length * 11);
+  roundedRect(ctx, x, y - 14, width, 28, 6);
+  const cap = ctx.createLinearGradient(0, y - 14, 0, y + 14);
+  cap.addColorStop(0, '#3a4580');
+  cap.addColorStop(1, '#141a3c');
+  ctx.fillStyle = cap;
+  ctx.fill();
+  ctx.strokeStyle = withAlpha(COLORS.brassLight, 0.65);
+  ctx.lineWidth = 1.2;
   ctx.stroke();
+  drawLabel(ctx, legend, x + width / 2, y + 1, 16, COLORS.ink);
+  return x + width + 8;
 }
 
 function paintControls(ctx) {
-  const x = LEFT_PANEL.x + 40;
-  paintHeading(ctx, 'CONTROLS', x, 770, 400);
+  const side = CARDS.left;
+  const x = side.x + 22;
+  const top = side.controls[0];
+  paintHeading(ctx, 'CONTROLS', side.controls, side);
   const rows = [
-    ['Z  or  ←  or left mouse', 'LEFT FLIPPER'],
-    ['/  or  →  or right mouse', 'RIGHT FLIPPER'],
-    ['SPACE  hold and release', 'PLUNGER'],
-    ['X  nudge      P  pause      M  mute', ''],
+    [['Z', '←'], 'LEFT FLIPPER'],
+    [['/', '→'], 'RIGHT FLIPPER'],
+    [['SPACE'], 'PLUNGER · HOLD, RELEASE'],
+    [['X'], 'NUDGE', ['P'], 'PAUSE', ['M'], 'MUTE'],
   ];
-  rows.forEach(([keys, action], row) => {
-    const y = 808 + row * 27;
-    drawLabel(ctx, keys, x, y, 18, COLORS.ink, { align: 'left', weight: 'normal' });
-    drawLabel(ctx, action, x + 400, y, 17, COLORS.amber, { align: 'right' });
+  rows.forEach((row, index) => {
+    const y = top + 68 + index * 32;
+    let at = x;
+    for (let part = 0; part < row.length; part += 2) {
+      for (const legend of row[part]) at = paintKey(ctx, legend, at, y);
+      drawLabel(ctx, row[part + 1], at + 4, y + 1, 15, row.length > 2 ? COLORS.ink : COLORS.amber, { align: 'left', spacing: 1.5 });
+      at += 86;
+    }
   });
-  drawLabel(ctx, '2 flippers · 3 pop bumpers · 2 ramps · 2 orbits', x, 922, 15, COLORS.dim, { align: 'left', weight: 'normal' });
-  drawLabel(ctx, '4 drop targets · spinner · saucer locks · kickback', x, 942, 15, COLORS.dim, { align: 'left', weight: 'normal' });
-  drawLabel(ctx, '3-ball multiball · 4 missions · combos · skill shot', x, 962, 15, COLORS.dim, { align: 'left', weight: 'normal' });
+  for (const [button, row] of [['left', 0], ['right', 1]]) {
+    drawLabel(ctx, `or ${button} mouse button`, side.x + side.width - 22, top + 69 + row * 32, 13, COLORS.dim, { align: 'right', weight: 'normal' });
+  }
+  const facts = ['2 flippers · 3 pop bumpers · 2 ramps · 2 orbits', '4 drop targets · spinner · saucer locks · kickback', '3-ball multiball · 4 missions · combos · skill shot'];
+  facts.forEach((fact, index) => drawLabel(ctx, fact, x, top + 197 + index * 18, 13.5, COLORS.dim, { align: 'left', weight: 'normal', spacing: 0.5 }));
 }
 
 export function paintCabinet(ctx) {
-  paintWood(ctx);
-  paintPanelFrame(ctx, LEFT_PANEL.x, LEFT_PANEL.width);
-  paintPanelFrame(ctx, RIGHT_PANEL.x, RIGHT_PANEL.width);
-  // The well the table sits in, with engraved rings showing in the corners above the arch.
-  ctx.fillStyle = '#0a0606';
-  ctx.fillRect(TABLE_X + 8, 0, 624, SCREEN.height);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(TABLE_X + 8, 0, 624, 320);
-  ctx.clip();
-  ctx.strokeStyle = withAlpha(COLORS.brass, 0.35);
-  ctx.lineWidth = 2;
-  for (const radius of [316, 332, 348, 380, 412]) {
-    ctx.beginPath();
-    ctx.arc(TABLE_X + 320, 300, radius, Math.PI, 2 * Math.PI);
-    ctx.stroke();
-  }
-  ctx.restore();
+  paintSpace(ctx);
+  paintCards(ctx);
   paintTitle(ctx);
   paintControls(ctx);
-  paintHeading(ctx, 'MISSIONS', RIGHT_PANEL.x + 40, 58, 400);
-  paintHeading(ctx, 'MULTIBALL', RIGHT_PANEL.x + 40, 418, 400);
-  paintHeading(ctx, 'SHOOT NEXT', RIGHT_PANEL.x + 40, 528, 400);
-  paintHeading(ctx, 'HIGH SCORES', RIGHT_PANEL.x + 40, 772, 400);
+  const right = CARDS.right;
+  paintHeading(ctx, 'MISSIONS', right.missions, right);
+  paintHeading(ctx, 'MULTIBALL', right.multiball, right);
+  paintHeading(ctx, 'SHOOT NEXT', right.shots, right);
+  paintHeading(ctx, 'HIGH SCORES', right.scores, right);
 }

@@ -2,8 +2,9 @@
 // Everything that has a place is named here once; the physics builds its walls from it and the renderer draws it.
 
 import { wallSegment, wallArc, wallChain } from '../physics/shapes.js';
+import { GRIP } from '../physics/collide.js';
 
-export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 1450 };
+export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 1500 };
 
 const DEG = Math.PI / 180;
 const mirrorX = (x) => 604 - x;
@@ -13,16 +14,19 @@ const mirrored = (points) => points.map(([x, y]) => [mirrorX(x), y]);
 export const ARCH = { cx: 320, cy: 300, r: 300 };
 export const ORBIT_GUIDE = { r: 254, leftEnd: 236 * DEG, rightStart: 304 * DEG, rightEnd: 340 * DEG };
 
-const leftIsland = [[66, 420], [108, 590], [128, 560], [120, 470]];
+// Each island is a wedge with a rubber post at its point. A shot from the far flipper glances off its inner
+// edge and up the ramp, or off its outer edge and up the orbit; only the post itself turns a ball away.
+const leftIsland = [[66, 420], [124, 585], [120, 470]];
 const leftSling = [[112, 706], [112, 788], [184, 832]];
 // The guide ends just above the flipper's round base, so a ball rolls off it onto the bat with no notch to sit in.
 const leftInlaneGuide = [[62, 700], [62, 838], [194, 878]];
 const leftRampWall = [[172, 560], [164, 470]];
 
 export const SHAPES = {
-  // Left edge: the orbit lane leans in, a shelf covers the outlane, then the apron runs down to the drain.
-  leftEdge: [[20, 300], [20, 420], [60, 600], [60, 640], [20, 680], [20, 880], [240, 1012]],
-  rightShelf: [[584, 420], [544, 600], [544, 640], [584, 680]],
+  // Left edge: the orbit lane's outer wall leans in as one long guide and shelters the outlane below it, then
+  // the apron runs down to the drain.
+  leftEdge: [[20, 300], [20, 420], [68, 650], [20, 690], [20, 880], [240, 1012]],
+  rightShelf: [[584, 420], [536, 650], [584, 690]],
   rightApron: [[584, 880], [364, 1012]],
   leftGuideDrop: [[66, 300], [66, 420]],
   rightGuideDrop: [[558.7, 213.1], [538, 300], [538, 420]],
@@ -45,15 +49,15 @@ export const SHAPES = {
 /** Rubber posts that round off the ends of the lane guides. */
 export const POSTS = [
   [62, 700], [542, 700], [112, 706], [492, 706], [184, 832], [420, 832],
-  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106],
+  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106], [124, 585], [480, 585],
 ].map(([x, y]) => ({ x, y, r: 5 }));
 
 // The gap between the resting flipper tips is a little over two balls wide.
 export const FLIPPER_PIVOTS = { left: [200, 892], right: [404, 892] };
 export const BUMPER_SPOTS = [
-  { x: 252, y: 238, name: 'EMBER' },
-  { x: 388, y: 238, name: 'TIDE' },
-  { x: 320, y: 326, name: 'SOL' },
+  { x: 262, y: 236, name: 'EMBER' },
+  { x: 378, y: 236, name: 'TIDE' },
+  { x: 320, y: 322, name: 'SOL' },
 ];
 export const DROP_TARGET_ROW = { y: 455, xs: [252, 277, 303, 328], width: 24, letters: 'STAR' };
 export const SAUCER_SPOT = { x: 404, y: 428 };
@@ -75,14 +79,16 @@ export const RAMP_ROUTES = {
 
 /** Every fixed wall of the table. Kickers and drop targets add their own walls beside these. */
 export function buildWalls() {
-  const rail = { bounce: 0.15 };
+  // Brass rails are lively; the arch and its guide are polished so an orbit shot keeps its speed.
+  const rail = { bounce: 0.32 };
+  const polished = { bounce: 0.12, grip: GRIP.polished };
   const closed = (points) => wallChain([...points, points[0]], rail);
   const gate = SHAPES.shooterGate;
   const gateLength = Math.hypot(gate[1][0] - gate[0][0], gate[1][1] - gate[0][1]);
   return [
-    wallArc(ARCH.cx, ARCH.cy, ARCH.r, Math.PI, 2 * Math.PI, { bounce: 0.1 }),
-    wallArc(ARCH.cx, ARCH.cy, ORBIT_GUIDE.r, Math.PI, ORBIT_GUIDE.leftEnd, rail),
-    wallArc(ARCH.cx, ARCH.cy, ORBIT_GUIDE.r, ORBIT_GUIDE.rightStart, ORBIT_GUIDE.rightEnd, rail),
+    wallArc(ARCH.cx, ARCH.cy, ARCH.r, Math.PI, 2 * Math.PI, polished),
+    wallArc(ARCH.cx, ARCH.cy, ORBIT_GUIDE.r, Math.PI, ORBIT_GUIDE.leftEnd, polished),
+    wallArc(ARCH.cx, ARCH.cy, ORBIT_GUIDE.r, ORBIT_GUIDE.rightStart, ORBIT_GUIDE.rightEnd, polished),
     ...wallChain(SHAPES.leftEdge, rail),
     ...wallChain(SHAPES.rightShelf, rail),
     ...wallChain(SHAPES.rightApron, rail),

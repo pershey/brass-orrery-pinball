@@ -1,19 +1,20 @@
-// The table's colours and typefaces: brass and walnut around a midnight-blue playfield, with one bright
-// colour for each kind of light.
+// The table's colours and typefaces: brass instruments against deep space, with one bright colour for each
+// kind of light.
 
 export const COLORS = {
-  walnut: '#1d120a',
-  walnutLight: '#3b2514',
+  space: '#03040c',
+  night: '#0b1038',
+  indigo: '#2a2a8a',
+  violet: '#6a2c9c',
+  magenta: '#b8306e',
+  ocean: '#127a96',
   brass: '#d9a94a',
   brassLight: '#f8e09a',
   brassDark: '#6f4d1c',
-  felt: '#14306b',
-  feltDeep: '#050a1c',
-  plastic: '#0f3f52',
-  plasticDark: '#082531',
-  glass: '#080604',
-  ink: '#f6ecd2',
-  dim: '#9a8f72',
+  plastic: '#1a5a78',
+  plasticDark: '#071a2c',
+  ink: '#f1ecdc',
+  dim: '#8e93b0',
   amber: '#ffb52e',
   teal: '#35d6c4',
   rose: '#ff5d73',
@@ -26,6 +27,14 @@ export const COLORS = {
 };
 
 export const FONTS = {
-  title: 'Georgia, "Times New Roman", serif',
-  label: '"Trebuchet MS", "Segoe UI", Arial, sans-serif',
+  title: '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif',
+  label: 'Bahnschrift, "DIN Alternate", "Segoe UI", "Helvetica Neue", Arial, sans-serif',
 };
+
+/** The three planet bumpers, and the lamp colour of each mission. */
+export const PLANETS = [
+  { core: '#ff9a7a', rim: '#8e1230', glow: COLORS.rose },     // Ember
+  { core: '#a8fff0', rim: '#075a68', glow: COLORS.teal },     // Tide
+  { core: '#fff3b0', rim: '#d96a00', glow: COLORS.amber },    // Sol
+];
+export const MISSION_COLORS = [COLORS.amber, COLORS.cyan, COLORS.rose, COLORS.teal];

@@ -12,10 +12,14 @@ sound are all written for it.
 
 ## The table
 
-- **Two flippers** that pass the speed of the spot the ball meets: tip shots are fast, a raised flipper cradles.
+- **Two flippers** driven by a coil that accelerates through the stroke. The ball takes the speed of the spot it
+  meets, so where it sits on the bat picks the shot: near the pivot goes up the middle, further out finds the
+  far ramp, the tip finds the far orbit. A raised flipper cradles.
+- **A ball that rolls and spins.** Every surface has its own bounce and grip (polished steel, brass, rubber), and
+  friction turns sliding into spin and spin into swerve.
 - **Three planet pop bumpers** (Ember, Tide and Sol) and two slingshots.
-- **Two ramps.** Each starts as a steep entry lane the ball has to climb; make the top and a wire rail carries
-  the ball over the table to the inlane on the same side, ready for the next shot.
+- **Two ramps.** Each starts as a steep entry lane the ball has to climb, with a guide that takes a shot from the
+  far flipper; make the top and the ball coasts along a wire rail over the table to the inlane on the same side.
 - **A two-way orbit** round the arch, with a **spinner** in its right lane.
 - **Four S-T-A-R drop targets**, an **observatory saucer**, three top rollover lanes with lane change,
   inlanes, outlanes, a kickback, and a plunger with a skill shot.
@@ -46,10 +50,12 @@ sound are all written for it.
 ## How it is built
 
 - `game/src/physics/`: fixed 1/120 s ticks cut into 16 substeps (1,920 a second), circle against segment, arc
-  and rotating flipper. The fastest ball moves 1.4 units a substep against a radius of 13, so nothing tunnels.
+  and rotating flipper, with restitution and Coulomb friction at every contact. The fastest ball moves 1.7 units
+  a substep against a radius of 13, so nothing tunnels.
 - `game/src/table/`: the geometry in one file, and one file for each mechanism.
 - `game/src/rules/`: one file for each rule; `switches.js` is the rule sheet in code.
-- `game/src/render/`: Canvas 2D; the playfield, ramps and cabinet are painted once into layers.
+- `game/src/render/`: Canvas 2D; the night sky, the playfield, the ramps and the glass panels are painted once
+  into layers.
 - `game/src/demo/`: a robot player. `tools/soak.mjs` plays whole games with it, without a browser, and fails if a
   ball is ever lost through a wall, stuck, or not a number. The screenshots are moments from its games.
 

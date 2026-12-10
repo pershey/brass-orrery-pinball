@@ -5,6 +5,11 @@ export const SCREEN = { width: 1600, height: 1000 };
 export const TABLE_X = 480;          // where the table's left edge sits on the stage
 export const LEFT_PANEL = { x: 0, width: 480 };
 export const RIGHT_PANEL = { x: 1120, width: 480 };
+/** The glass cards of the two panels: the [top, height] of each. The cabinet paints them, the panels fill them. */
+export const CARDS = {
+  left: { x: 24, width: 432, score: [208, 132], counters: [352, 76], callout: [440, 150], status: [602, 118], controls: [732, 244] },
+  right: { x: 1144, width: 432, missions: [24, 384], multiball: [420, 96], shots: [528, 236], scores: [776, 200] },
+};
 
 /** Sizes the canvas to its element at the device's pixel ratio and returns the stage's scale and offset. */
 export function fitCanvas(canvas) {

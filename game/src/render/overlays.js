@@ -3,21 +3,16 @@
 import { formatScore } from '../rules/score.js';
 import { TABLE_X } from './view.js';
 import { COLORS, FONTS } from './palette.js';
-import { drawLabel, withAlpha, roundedRect, blink } from './brush.js';
+import { drawLabel, drawGlassPlate, blink } from './brush.js';
 
 const CENTRE = TABLE_X + 302;
 
 function drawPlate(ctx, y, height) {
-  roundedRect(ctx, CENTRE - 250, y, 500, height, 16);
-  ctx.fillStyle = 'rgba(8,6,12,0.88)';
-  ctx.fill();
-  ctx.strokeStyle = COLORS.brass;
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  roundedRect(ctx, CENTRE - 241, y + 9, 482, height - 18, 10);
-  ctx.strokeStyle = withAlpha(COLORS.brass, 0.4);
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.8)';
+  ctx.shadowBlur = 40;
+  drawGlassPlate(ctx, CENTRE - 250, y, 500, height, 0.84);
+  ctx.restore();
 }
 
 function drawTitlePlate(ctx, game) {
