@@ -4,9 +4,9 @@
 import { createBall, ballSpeed } from '../physics/ball.js';
 import { SHOOTER_LANE } from './layout.js';
 
-const MIN_LAUNCH = 1250;
-const MAX_LAUNCH = 2450;
-const AUTO_LAUNCH = 2250;
+const MIN_LAUNCH = 1070;
+const MAX_LAUNCH = 2090;
+const AUTO_LAUNCH = 1920;
 const FULL_PULL_TIME = 1.1;
 const AUTO_DELAY = 0.55;
 
@@ -28,6 +28,19 @@ function shooterLaneBusy(table) {
 export function serveBall(table, auto = false) {
   table.plunger.queued++;
   if (auto) table.plunger.autoNext = true;
+}
+
+/** Seats a ball that came through the stargate on the plunger and fires it again. False when the lane is in use. */
+export function relaunchBall(table, ball) {
+  const plunger = table.plunger;
+  if (plunger.queued > 0 || shooterLaneBusy(table)) return false;
+  ball.x = plunger.x;
+  ball.y = plunger.seatY - ball.r;
+  ball.vx = 0;
+  ball.vy = 0;
+  ball.spin = 0;
+  plunger.autoIn = AUTO_DELAY;
+  return true;
 }
 
 function launch(table, ball, speed) {

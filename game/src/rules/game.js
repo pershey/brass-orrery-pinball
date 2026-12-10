@@ -14,6 +14,7 @@ import { createMultiball, endMultiball } from './multiball.js';
 import { createBallSave, readyBallSave, ballSaveActive, useBallSave, cancelBallSave, tickBallSave } from './ballSave.js';
 import { createBallCounts, countBonus } from './bonus.js';
 import { createTilt, nudgeTable, tickTilt, clearTilt } from './tilt.js';
+import { createMoonPhases, tickMoonPhases } from './moonPhases.js';
 import { loadHighScores, recordHighScore } from './highScores.js';
 import { handleTableEvent } from './switches.js';
 
@@ -42,6 +43,9 @@ export function createGame(options = {}) {
     skillShot: { live: false, lane: 1 },
     crossRamp: { left: 0, right: 0 },
     spinnerLit: 0,
+    moon: createMoonPhases(),
+    supernova: 0,             // seconds of 3,000-point bumpers left
+    warps: 0,                 // where the wormhole's wheel of awards stands
     highScores: loadHighScores(),
     keepScores: options.keepScores ?? true,   // false for games the robot plays
     place: -1,
@@ -58,6 +62,7 @@ function serveNewBall(game) {
   game.crossRamp.left = 0;
   game.crossRamp.right = 0;
   game.spinnerLit = 0;
+  game.supernova = 0;
   resetCombo(game.combo);
   clearTilt(game.tilt);
   table.lanes.topLit.fill(false);
@@ -75,12 +80,16 @@ export function startGame(game) {
   table.events.length = 0;
   table.plunger.queued = 0;
   table.saucer.ball = null;
+  table.wormhole.ball = null;
   table.lanes.kickbackLit = true;
+  table.lanes.gateLit = true;
   raiseDropTargets(table.drops);
   game.board = createScoreboard();
   game.combo = createCombo();
   game.missions = createMissions();
   game.multiball = createMultiball();
+  game.moon = createMoonPhases();
+  game.warps = 0;
   game.ball = 1;
   game.extraBalls = 0;
   game.bonus = null;
@@ -159,6 +168,7 @@ function readButtons(game, input) {
     if (result === 'tilt') {
       announce(game.board, 'TILT', 'Flippers are dead and the bonus is lost');
       cancelBallSave(game.ballSave);
+      game.sounds.push('tilt');
     } else if (result === 'warning') {
       announce(game.board, 'DANGER', 'One more nudge tilts the table');
     }
@@ -200,6 +210,8 @@ export function updateGame(game, input, dt = TICK) {
     game.crossRamp.left = Math.max(0, game.crossRamp.left - dt);
     game.crossRamp.right = Math.max(0, game.crossRamp.right - dt);
     game.spinnerLit = Math.max(0, game.spinnerLit - dt);
+    game.supernova = Math.max(0, game.supernova - dt);
+    game.board.multiplier = tickMoonPhases(game.moon, dt);
     const missionNews = tickMissions(game.missions, dt);
     if (missionNews === 'expired') announce(game.board, 'MISSION OVER', 'Two ramps relight the observatory');
     if (missionNews === 'alignmentOver') announce(game.board, 'ALIGNMENT OVER', 'The missions begin again');

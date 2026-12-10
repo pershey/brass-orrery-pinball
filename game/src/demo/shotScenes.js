@@ -18,27 +18,28 @@ export const SHOT_SCENES = {
   // Three-ball multiball: one ball on a ramp, one kicked by a planet, one coming to the flippers, and no score
   // popup over any of them.
   multiball: {
-    seed: 93,   // the first seed from which the robot's game reaches this moment in Chrome
+    seed: 60,   // the first seed from which the robot's game reaches this moment in Chrome
     when: (game) => game.multiball.active && game.table.balls.length === 3
       && game.table.balls.some(onRail) && game.table.balls.some(nearFlippers) && game.table.balls.some(amongBumpers)
-      && game.table.bumpers.some((bumper) => bumper.flash > 0.5) && game.missions.completed >= 1
+      && game.table.bumpers.some((bumper) => bumper.flash > 0.5) && game.missions.completed >= 1 && game.moon.phase >= 3
+      && game.table.balls.every((ball) => Math.hypot(ball.x - game.table.moon.x, ball.y - game.table.moon.y) > 60)
       && game.table.balls.every((ball) => game.board.popups.every((popup) => Math.abs(popup.x - ball.x) > 110 || Math.abs(popup.y - 30 - ball.y) > 40)),
   },
-  // A mission under way, part done, with a ball in the bumpers.
+  // A mission under way and part done, in Moonlight (the full moon doubling every score), a ball in the bumpers.
   mission: {
-    seed: 23,
-    when: (game) => game.missions.active >= 0 && game.missions.progress >= 2 && game.combo.timeLeft > 0
+    seed: 4,
+    when: (game) => game.missions.active >= 0 && game.missions.progress >= 2 && game.moon.moonlight > 8
       && game.table.balls.some(amongBumpers) && game.table.bumpers.some((bumper) => bumper.flash > 0.4),
   },
   // The plunger pulled back on the second ball, the skill-shot lane flashing.
   plunge: {
-    seed: 3,
+    seed: 1,
     when: (game) => game.ball === 2 && waitingToLaunch(game) && game.table.plunger.charge > 0.38 && game.board.score > 150000,
   },
   // The end-of-ball bonus being counted.
   bonus: {
-    seed: 19,
-    when: (game) => game.phase === 'bonus' && game.bonus.lines.length >= 4 && game.bonus.multiplier >= 2 && game.bonusTimer < 2.2,
+    seed: 1,
+    when: (game) => game.phase === 'bonus' && game.bonus.lines.length >= 6 && game.bonus.multiplier >= 2 && game.bonusTimer < 2.2,
   },
 };
 

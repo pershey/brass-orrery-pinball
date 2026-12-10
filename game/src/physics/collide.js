@@ -5,7 +5,7 @@
 import { closestPointOnWall } from './shapes.js';
 
 // Impacts slower than this do not bounce, so a ball can settle on a flipper and roll instead of buzzing.
-const REST_SPEED = 55;
+const REST_SPEED = 38;
 const BALL_TO_BALL_BOUNCE = 0.9;
 // How hard each material holds the ball's skin (its friction coefficient).
 export const GRIP = { polished: 0.03, metal: 0.1, rubber: 0.55 };

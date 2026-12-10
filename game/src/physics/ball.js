@@ -1,9 +1,9 @@
 // The steel ball: its state, its motion under the table's slope, and its speed limit.
 
 export const BALL_RADIUS = 13;
-// With 1,920 physics substeps a second the fastest ball moves 1.7 units a substep, far less than its radius,
+// With 1,920 physics substeps a second the fastest ball moves 2 units a substep, far less than its radius,
 // so it can never pass through a wall between two substeps.
-export const MAX_BALL_SPEED = 3200;
+export const MAX_BALL_SPEED = 3800;
 const TRAIL_LENGTH = 7;
 // The playfield slowly brakes a ball's spin about its upright axis.
 const SPIN_FADE = 1.4;
@@ -40,6 +40,17 @@ export function integrateBall(ball, ax, ay, dt) {
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
   ball.spin -= ball.spin * SPIN_FADE * dt;
+}
+
+/** A gravity well: pulls the ball toward a point, harder the closer it is and not at all beyond `reach`. */
+export function pullBallToward(ball, x, y, reach, strength, dt) {
+  const dx = x - ball.x;
+  const dy = y - ball.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance >= reach || distance < 1) return;
+  const pull = (strength * (1 - distance / reach) * dt) / distance;
+  ball.vx += dx * pull;
+  ball.vy += dy * pull;
 }
 
 /** Once a tick: remember where the ball was, for sensors that watch a line being crossed and for its trail. */

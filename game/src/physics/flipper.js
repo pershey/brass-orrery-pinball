@@ -6,7 +6,7 @@ import { bounceBallOffPoint, GRIP } from './collide.js';
 
 export const FLIPPER_LENGTH = 84;
 // The coil accelerates the bat, so a ball met early in the stroke is passed softly and one met late is hit hard.
-const COIL = { pull: 2000, top: 32 };     // radians a second squared, and the fastest the bat turns: a 36 ms stroke
+const COIL = { pull: 2400, top: 36 };     // radians a second squared, and the fastest the bat turns: a 32 ms stroke
 const SPRING = { pull: 500, top: 13 };    // the return spring is slower
 const REST_DROOP = 0.48;
 const RAISED_LIFT = 0.42;

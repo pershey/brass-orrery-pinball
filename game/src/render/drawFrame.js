@@ -1,4 +1,4 @@
-// Draws one frame: the cabinet, the playfield and its lamps, the mechanisms, the balls (those on the table
+// Draws one frame: the cabinet, the playfield and its lamps, the mechanisms and the moon, the balls (those on the table
 // under the ramps, those riding a ramp above them), the score popups, the two panels and any overlay.
 
 import { TABLE } from '../table/layout.js';
@@ -9,6 +9,7 @@ import { paintPlayfield } from './playfieldArt.js';
 import { paintRamps } from './rampArt.js';
 import { drawInserts } from './inserts.js';
 import { drawBumpers, drawSlingshots, drawDropTargets, drawSpinner, drawFlippers, drawPlunger } from './mechanisms.js';
+import { drawMoon, drawWormhole, drawStargate } from './orreryArt.js';
 import { drawBall } from './ballArt.js';
 import { drawScorePopups } from './effects.js';
 import { drawDisplayPanel } from './displayPanel.js';
@@ -48,12 +49,15 @@ export function drawFrame(renderer, game, paused = false) {
   ctx.translate(TABLE_X + Math.sin(game.time * 90) * shake, Math.cos(game.time * 70) * shake * 0.5);
   ctx.drawImage(layers.playfield, 0, 0, TABLE.width, TABLE.height);
   drawInserts(ctx, game, lamps);
+  drawWormhole(ctx, game, lamps);
+  drawStargate(ctx, game);
   drawDropTargets(ctx, game);
   drawSpinner(ctx, game);
   drawSlingshots(ctx, game);
   drawBumpers(ctx, game, lamps);
   drawPlunger(ctx, game);
-  for (const ball of game.table.balls) if (!ball.rail) drawBall(ctx, ball);
+  drawMoon(ctx, game);
+  for (const ball of game.table.balls) if (!ball.rail && ball.heldBy !== game.table.wormhole) drawBall(ctx, ball);
   drawFlippers(ctx, game);
   ctx.drawImage(layers.ramps, 0, 0, TABLE.width, TABLE.height);
   for (const ball of game.table.balls) if (ball.rail) drawBall(ctx, ball, 1);

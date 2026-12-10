@@ -13,6 +13,8 @@ import { updateDropTargets } from '../table/dropTargets.js';
 import { pushSpinner, turnSpinner } from '../table/spinner.js';
 import { watchLanes, coolLanes } from '../table/lanes.js';
 import { catchInSaucer, updateSaucer } from '../table/saucer.js';
+import { moveMoon, touchMoon } from '../table/moon.js';
+import { catchInWormhole, updateWormhole } from '../table/wormhole.js';
 
 export const TICK = 1 / 120;
 export const SUBSTEPS = 16;
@@ -34,7 +36,8 @@ function moveBall(table, ball, dt) {
   for (const post of table.posts) bounceBallOffPoint(ball, post.x, post.y, post.r, POST_BOUNCE, GRIP.rubber);
   for (const flipper of table.flippers) strikeBallWithFlipper(ball, flipper);
   touchBumpers(table, ball);
-  if (catchInSaucer(table, ball)) return;
+  touchMoon(table, ball);
+  if (catchInSaucer(table, ball, dt) || catchInWormhole(table, ball, dt)) return;
   for (const ramp of table.ramps) if (tryEnterRamp(table, ramp, ball)) return;
 }
 
@@ -62,6 +65,7 @@ function removeLostBalls(table) {
 
 export function stepWorld(table, dt = TICK) {
   for (const ball of table.balls) rememberBallPosition(ball, dt);
+  moveMoon(table, dt);
   const substep = dt / SUBSTEPS;
   for (let s = 0; s < SUBSTEPS; s++) {
     for (const flipper of table.flippers) swingFlipper(flipper, substep);
@@ -84,6 +88,7 @@ export function stepWorld(table, dt = TICK) {
   removeLostBalls(table);
   turnSpinner(table, dt);
   updateSaucer(table, dt);
+  updateWormhole(table, dt);
   updateDropTargets(table, dt);
   coolBumpers(table, dt);
   coolSlingshots(table, dt);

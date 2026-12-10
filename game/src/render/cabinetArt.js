@@ -107,21 +107,21 @@ function paintControls(ctx) {
     [['Z', '←'], 'LEFT FLIPPER'],
     [['/', '→'], 'RIGHT FLIPPER'],
     [['SPACE'], 'PLUNGER · HOLD, RELEASE'],
-    [['X'], 'NUDGE', ['P'], 'PAUSE', ['M'], 'MUTE'],
+    [['X'], 'NUDGE', ['P'], 'PAUSE', ['M'], 'MUTE', ['B'], 'MUSIC'],
   ];
   rows.forEach((row, index) => {
     const y = top + 68 + index * 32;
     let at = x;
     for (let part = 0; part < row.length; part += 2) {
       for (const legend of row[part]) at = paintKey(ctx, legend, at, y);
-      drawLabel(ctx, row[part + 1], at + 4, y + 1, 15, row.length > 2 ? COLORS.ink : COLORS.amber, { align: 'left', spacing: 1.5 });
-      at += 86;
+      drawLabel(ctx, row[part + 1], at + 2, y + 1, row.length > 2 ? 13 : 15, row.length > 2 ? COLORS.ink : COLORS.amber, { align: 'left', spacing: 1 });
+      at += 60;
     }
   });
   for (const [button, row] of [['left', 0], ['right', 1]]) {
     drawLabel(ctx, `or ${button} mouse button`, side.x + side.width - 22, top + 69 + row * 32, 13, COLORS.dim, { align: 'right', weight: 'normal' });
   }
-  const facts = ['2 flippers · 3 pop bumpers · 2 ramps · 2 orbits', '4 drop targets · spinner · saucer locks · kickback', '3-ball multiball · 4 missions · combos · skill shot'];
+  const facts = ['2 flippers · 3 pop bumpers · 2 ramps · 2 orbits · spinner', 'orbiting moon · wormhole · 4 drop targets · saucer locks', '3-ball multiball · 4 missions · combos · kickback · stargate'];
   facts.forEach((fact, index) => drawLabel(ctx, fact, x, top + 197 + index * 18, 13.5, COLORS.dim, { align: 'left', weight: 'normal', spacing: 0.5 }));
 }
 

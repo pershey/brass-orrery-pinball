@@ -2,7 +2,7 @@
 //   Left flipper   Z, A, left arrow, left shift, left mouse button
 //   Right flipper  /, D, M is mute so not M, right arrow, right shift, right mouse button
 //   Plunger        Space, down arrow, Enter, middle mouse button
-//   Nudge          X or up arrow          Pause  P          Mute  M
+//   Nudge          X or up arrow          Pause  P          Mute  M          Music on/off  B
 
 const KEY_ACTIONS = {
   KeyZ: 'left', KeyA: 'left', ArrowLeft: 'left', ShiftLeft: 'left',
@@ -26,6 +26,7 @@ export function listenForControls(target, onToggle) {
   target.addEventListener('keydown', (event) => {
     if (event.code === 'KeyP' && !event.repeat) onToggle('pause');
     if (event.code === 'KeyM' && !event.repeat) onToggle('mute');
+    if (event.code === 'KeyB' && !event.repeat) onToggle('music');
     if (set(KEY_ACTIONS[event.code], event.code, true)) event.preventDefault();
     onToggle('gesture');
   });

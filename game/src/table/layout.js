@@ -4,7 +4,9 @@
 import { wallSegment, wallArc, wallChain } from '../physics/shapes.js';
 import { GRIP } from '../physics/collide.js';
 
-export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 1500 };
+// The slope is gentle next to the speed of a shot, as on a real table: a ball flies up the playfield almost
+// straight, rattles its speed away on the rubbers, then rolls back down gathering pace.
+export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 980 };
 
 const DEG = Math.PI / 180;
 const mirrorX = (x) => 604 - x;
@@ -20,7 +22,8 @@ const leftIsland = [[66, 420], [124, 585], [120, 470]];
 const leftSling = [[112, 706], [112, 788], [184, 832]];
 // The guide ends just above the flipper's round base, so a ball rolls off it onto the bat with no notch to sit in.
 const leftInlaneGuide = [[62, 700], [62, 838], [194, 878]];
-const leftRampWall = [[172, 560], [164, 470]];
+// The ramp's inner wall is short, so a shot can come in under its end and be gathered by the island's edge.
+const leftRampWall = [[168, 512], [164, 470]];
 
 export const SHAPES = {
   // Left edge: the orbit lane's outer wall leans in as one long guide and shelters the outlane below it, then
@@ -49,7 +52,7 @@ export const SHAPES = {
 /** Rubber posts that round off the ends of the lane guides. */
 export const POSTS = [
   [62, 700], [542, 700], [112, 706], [492, 706], [184, 832], [420, 832],
-  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106], [124, 585], [480, 585],
+  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106], [124, 585], [480, 585], [168, 512], [436, 512],
 ].map(([x, y]) => ({ x, y, r: 5 }));
 
 // The gap between the resting flipper tips is a little over two balls wide.
@@ -69,6 +72,12 @@ export const KICKBACK_SPOT = [41, 852];
 export const SHOOTER_LANE = { x: 602, seatY: 952, left: 584 };
 export const ORBIT_GATES = { left: { x0: 20, x1: 66 }, right: { x0: 538, x1: 584 }, y: 380 };
 export const MISSION_RING = { x: 302, y: 640, r: 46 };
+/** The moon circles the mission dial: a moving target in the middle of the table. */
+export const MOON_ORBIT = { cx: 302, cy: 640, orbit: 78, period: 9 };
+/** The wormhole swallows a ball on the left and drops it out above the planets. */
+export const WORMHOLE_SPOTS = { x: 200, y: 428, exitX: 320, exitY: 192 };
+/** The stargate in the right outlane passes a ball through the wall into the shooter lane while it is lit. */
+export const STARGATE_SPOT = [563, 852];
 
 /** Ramp entry lanes (mouth at the bottom, top where the ball is lifted onto the rail) and the rails' routes. */
 const leftRampRail = [[142, 470], [139, 420], [131, 360], [116, 312], [98, 296], [86, 318], [84, 380], [84, 480], [84, 580], [86, 650]];
@@ -79,10 +88,12 @@ export const RAMP_ROUTES = {
 
 /** Every fixed wall of the table. Kickers and drop targets add their own walls beside these. */
 export function buildWalls() {
-  // Brass rails are lively; the arch and its guide are polished so an orbit shot keeps its speed.
-  const rail = { bounce: 0.32 };
+  // Brass rails are lively; the arch is polished so an orbit shot keeps its speed, and the guides that lead
+  // into the ramps and orbits are smooth steel a ball glances along instead of rattling between.
+  const rail = { bounce: 0.44 };
   const polished = { bounce: 0.12, grip: GRIP.polished };
-  const closed = (points) => wallChain([...points, points[0]], rail);
+  const guide = { bounce: 0.18, grip: GRIP.polished };
+  const closed = (points) => wallChain([...points, points[0]], guide);
   const gate = SHAPES.shooterGate;
   const gateLength = Math.hypot(gate[1][0] - gate[0][0], gate[1][1] - gate[0][1]);
   return [
@@ -96,8 +107,8 @@ export function buildWalls() {
     ...wallChain(SHAPES.rightGuideDrop, rail),
     ...closed(SHAPES.leftIsland),
     ...closed(SHAPES.rightIsland),
-    ...wallChain(SHAPES.leftRampWall, rail),
-    ...wallChain(SHAPES.rightRampWall, rail),
+    ...wallChain(SHAPES.leftRampWall, guide),
+    ...wallChain(SHAPES.rightRampWall, guide),
     ...wallChain(SHAPES.leftInlaneGuide, rail),
     ...wallChain(SHAPES.rightInlaneGuide, rail),
     ...wallChain(SHAPES.topLaneLeft, rail),

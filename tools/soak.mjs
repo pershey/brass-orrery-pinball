@@ -39,7 +39,7 @@ for (let seed = 1; seed <= games; seed++) {
   console.log(`seed ${String(seed).padStart(2)}  ${game.phase === 'over' ? 'finished' : 'TIMED OUT'}  ${game.time.toFixed(0).padStart(4)} s  score ${game.board.score.toLocaleString('en-US')}`);
 }
 
-const need = ['ramp', 'orbit', 'dropTarget', 'dropBank', 'saucer', 'spin', 'bumper', 'sling', 'topLane', 'inlane'];
+const need = ['ramp', 'orbit', 'dropTarget', 'dropBank', 'saucer', 'spin', 'bumper', 'sling', 'topLane', 'inlane', 'moon', 'wormhole', 'stargate', 'kickback'];
 const missing = need.filter((type) => !totals[type]);
 console.log('\nswitch counts:', JSON.stringify(totals));
 console.log(`balls played ${ballsPlayed}, mean ball time ${(playSeconds / Math.max(1, ballsPlayed)).toFixed(1)} s, top speed ${topSpeed.toFixed(0)}`);

@@ -21,26 +21,38 @@ export const POINTS = {
   jackpot: 60000,
   superJackpot: 250000,
   alignmentShot: 75000,
+  moon: 5000,
+  fullMoon: 100000,
+  wormhole: 7500,
+  stardust: 25000,
+  stargate: 2500,
+  supernovaBumper: 3000,
 };
 
 const POPUP_LIFE = 1.1;
 const CALLOUT_LIFE = 2.6;
 
 export function createScoreboard() {
-  return { score: 0, callout: null, popups: [] };
+  return { score: 0, callout: null, popups: [], multiplier: 1 };
 }
 
 export function formatScore(points) {
   return Math.round(points).toLocaleString('en-US');
 }
 
-/** Adds points and, for anything worth reading, floats the value over the spot that earned it. */
+/**
+ * Adds points, times the playfield multiplier (2 while Moonlight runs), and for anything worth reading floats
+ * the value over the spot that earned it, after `label` when one is given. Returns the points added.
+ */
 export function awardPoints(board, points, at = null, label = null) {
-  board.score += points;
-  if (at && points >= 1000) {
-    board.popups.push({ text: label ?? `+${formatScore(points)}`, x: at.x, y: at.y, age: 0, big: points >= 25000 });
+  const scored = points * board.multiplier;
+  board.score += scored;
+  if (at && scored >= 1000) {
+    const value = `+${formatScore(scored)}`;
+    board.popups.push({ text: label ? `${label} ${value}` : value, x: at.x, y: at.y, age: 0, big: scored >= 25000 });
     if (board.popups.length > 14) board.popups.shift();
   }
+  return scored;
 }
 
 /** Puts a headline (and a second line) on the display for a couple of seconds. */

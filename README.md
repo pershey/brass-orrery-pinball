@@ -16,10 +16,18 @@ sound are all written for it.
   meets, so where it sits on the bat picks the shot: near the pivot goes up the middle, further out finds the
   far ramp, the tip finds the far orbit. A raised flipper cradles.
 - **A ball that rolls and spins.** Every surface has its own bounce and grip (polished steel, brass, rubber), and
-  friction turns sliding into spin and spin into swerve.
+  friction turns sliding into spin and spin into swerve. The slope is gentle next to the speed of a shot, as on a
+  real table: a ball flies up the playfield almost straight, then rolls back down gathering pace.
+- **An orbiting moon.** A steel moon on a brass arm circles the mission dial: a moving target. Every firm hit
+  waxes it one phase; the eighth makes a full moon and starts **Moonlight**, every score doubled for 25 seconds.
+- **A wormhole** on the left swallows the ball and drops it out above the planets, bringing back the next
+  **warp award** (points, a relit kickback or stargate, a lit spinner, a bonus multiplier, two moon phases).
+  It and the saucer are gravity wells: a slow ball passing close is bent toward them.
+- **A stargate** in the right outlane passes the ball through the wall to the plunger, which fires it again.
+  The top lanes relight it.
 - **Three planet pop bumpers** (Ember, Tide and Sol) and two slingshots.
-- **Two ramps.** Each starts as a steep entry lane the ball has to climb, with a guide that takes a shot from the
-  far flipper; make the top and the ball coasts along a wire rail over the table to the inlane on the same side.
+- **Two ramps.** Each starts as a steep entry lane the ball has to climb, between smooth guides that gather a
+  shot from the far flipper; make the top and the ball coasts along a wire rail over the table to the inlane on the same side.
 - **A two-way orbit** round the arch, with a **spinner** in its right lane.
 - **Four S-T-A-R drop targets**, an **observatory saucer**, three top rollover lanes with lane change,
   inlanes, outlanes, a kickback, and a plunger with a skill shot.
@@ -35,7 +43,16 @@ sound are all written for it.
   to 5x. An inlane lights the ramp its flipper aims at for double.
 - **Lights tell you what to shoot.** Every arrow on the playfield takes its colour from the rule that lit it, and
   the panel on the right lists the lit shots in order of value.
+- **Supernova.** Every thirtieth bumper hit in a ball sets the planets to 3,000 a hit for fifteen seconds.
 - Ball save, extra ball, nudge and tilt, end-of-ball bonus with a multiplier built at the top lanes, high scores.
+
+## The sound
+
+No sound files: `game/src/audio/` is a small synthesiser on the Web Audio API. Effects and music share two
+voices (a tone with glide, vibrato and frequency modulation, and filtered noise) and run through an echo, a
+reverb and a limiter. The planet bumpers play up and down a scale in the key of the music. The music is an
+original sixteen-bar chiptune, written as data and played by a step sequencer; its arrangement fills out when a
+ball is in play and again in multiball, Grand Alignment and Moonlight.
 
 ## Controls
 
@@ -45,15 +62,16 @@ sound are all written for it.
 | Right flipper | `/`, `D`, right arrow, right shift, or the right mouse button |
 | Plunger | hold and release `Space` (or down arrow, `Enter`, the middle mouse button) |
 | Nudge | `X` or up arrow |
-| Pause / mute | `P` / `M` |
+| Pause / mute / music on or off | `P` / `M` / `B` |
 
 ## How it is built
 
 - `game/src/physics/`: fixed 1/120 s ticks cut into 16 substeps (1,920 a second), circle against segment, arc
-  and rotating flipper, with restitution and Coulomb friction at every contact. The fastest ball moves 1.7 units
+  and rotating flipper, with restitution and Coulomb friction at every contact. The fastest ball moves 2 units
   a substep against a radius of 13, so nothing tunnels.
 - `game/src/table/`: the geometry in one file, and one file for each mechanism.
 - `game/src/rules/`: one file for each rule; `switches.js` is the rule sheet in code.
+- `game/src/audio/`: the mixer, the two voices, the effect recipes and the song.
 - `game/src/render/`: Canvas 2D; the night sky, the playfield, the ramps and the glass panels are painted once
   into layers.
 - `game/src/demo/`: a robot player. `tools/soak.mjs` plays whole games with it, without a browser, and fails if a

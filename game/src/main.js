@@ -8,7 +8,9 @@ import { createGame, updateGame } from './rules/game.js';
 import { TICK } from './physics/world.js';
 import { createRenderer, drawFrame } from './render/drawFrame.js';
 import { listenForControls } from './input/controls.js';
-import { createSfx, unlockSfx, toggleMute, playSounds } from './audio/sfx.js';
+import { unlockAudio, toggleMute, toggleMusic } from './audio/mixer.js';
+import { playSounds } from './audio/sfx.js';
+import { createMusic, playMusic, musicMood } from './audio/music.js';
 import { runFixedLoop } from './core/loop.js';
 import { createRng } from './core/rng.js';
 import { createAutoPlayer, autoPlay } from './demo/autoPlayer.js';
@@ -32,23 +34,26 @@ function play() {
   const seed = params.has('seed') ? Number(params.get('seed')) : (Date.now() % 2147483647) + 1;
   const robot = params.has('demo') ? createAutoPlayer(createRng(seed * 7919)) : null;
   const game = createGame({ seed, keepScores: !robot });
-  const sfx = createSfx();
+  const audio = { mixer: null, played: 0 };   // the mixer exists once the player has pressed something
+  const music = createMusic();
   let paused = false;
 
   const controls = listenForControls(window, (what) => {
-    if (what === 'gesture') unlockSfx(sfx);
+    if (what === 'gesture') unlockAudio(audio);
     if (what === 'pause' && game.phase === 'play') paused = !paused;
-    if (what === 'mute') status.textContent = toggleMute(sfx) ? 'Sound off' : 'Sound on';
+    if (what === 'mute' && audio.mixer) status.textContent = toggleMute(audio.mixer) ? 'Sound off' : 'Sound on';
+    if (what === 'music' && audio.mixer) status.textContent = toggleMusic(audio.mixer) ? 'Music on' : 'Music off';
   });
 
   let announced = '';
   runFixedLoop(TICK, () => {
     if (paused) return;
     updateGame(game, robot ? autoPlay(robot, game, TICK) : controls.read(), TICK);
-    playSounds(sfx, game.sounds);
+    playSounds(audio, game.sounds);
     game.sounds.length = 0;
   }, () => {
     drawFrame(renderer, game, paused);
+    if (!paused) playMusic(audio.mixer, music, musicMood(game));
     // The same headline the display shows, for screen readers.
     const headline = game.board.callout?.text ?? '';
     if (headline && headline !== announced) status.textContent = `${headline}. Score ${game.board.score}`;

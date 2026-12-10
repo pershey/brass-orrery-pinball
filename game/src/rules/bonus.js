@@ -7,11 +7,13 @@ const BONUS_VALUES = [
   ['orbits', 'ORBITS', 2000],
   ['targets', 'STAR TARGETS', 750],
   ['bumpers', 'PLANET HITS', 150],
+  ['moons', 'MOON HITS', 1000],
+  ['warps', 'WORMHOLES', 3000],
   ['missions', 'MISSIONS', 10000],
 ];
 
 export function createBallCounts() {
-  return { ramps: 0, orbits: 0, targets: 0, bumpers: 0, missions: 0 };
+  return { ramps: 0, orbits: 0, targets: 0, bumpers: 0, moons: 0, warps: 0, missions: 0 };
 }
 
 /** The bonus as lines for the display and a total. A tilted ball earns none. */

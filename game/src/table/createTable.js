@@ -11,6 +11,8 @@ import { createSpinner } from './spinner.js';
 import { createLanes } from './lanes.js';
 import { createSaucer } from './saucer.js';
 import { createPlunger } from './plunger.js';
+import { createMoon } from './moon.js';
+import { createWormhole } from './wormhole.js';
 
 export function createTable(rng) {
   const walls = buildWalls();
@@ -31,6 +33,8 @@ export function createTable(rng) {
     lanes: createLanes(),
     saucer: createSaucer(),
     plunger: createPlunger(),
+    moon: createMoon(),
+    wormhole: createWormhole(),
     balls: [],
     events: [],   // what the mechanisms report this tick; the rules read and clear it
     nextBallId: 1,

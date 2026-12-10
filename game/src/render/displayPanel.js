@@ -6,6 +6,7 @@ import { BALLS_PER_GAME } from '../rules/game.js';
 import { COMBO_WINDOW } from '../rules/combo.js';
 import { ballSaveActive } from '../rules/ballSave.js';
 import { activeMission } from '../rules/missions.js';
+import { PHASES_TO_FULL } from '../rules/moonPhases.js';
 import { CARDS } from './view.js';
 import { COLORS, FONTS } from './palette.js';
 import { drawLabel, withAlpha, roundedRect, blink } from './brush.js';
@@ -39,20 +40,24 @@ function drawScore(ctx, game) {
 
 function drawCounters(ctx, game) {
   const top = CARDS.left.counters[0];
+  const moonlight = game.phase === 'play' ? game.moon.moonlight : 0;
   const cells = [
     ['BALL', game.phase === 'attract' ? '-' : `${Math.min(game.ball, BALLS_PER_GAME)} / ${BALLS_PER_GAME}`, COLORS.ink],
     ['BONUS', `${game.bonusX}X`, game.bonusX > 1 ? COLORS.amber : COLORS.ink],
-    ['EXTRA BALL', game.extraBalls > 0 ? 'LIT' : '-', game.extraBalls > 0 ? COLORS.green : COLORS.dim],
+    moonlight > 0
+      ? ['MOONLIGHT', `2X ${Math.ceil(moonlight)}`, blink(game.time, 0.4) ? '#ffffff' : COLORS.cyan]
+      : ['MOON', `${game.moon.phase} / ${PHASES_TO_FULL}`, game.moon.phase > 0 ? COLORS.steel : COLORS.dim],
+    ['EXTRA', game.extraBalls > 0 ? 'LIT' : '-', game.extraBalls > 0 ? COLORS.green : COLORS.dim],
   ];
-  const cellWidth = WIDTH / 3;
+  const cellWidth = WIDTH / cells.length;
   cells.forEach(([label, value, color], index) => {
     const centre = X + cellWidth * (index + 0.5);
     if (index > 0) {
       ctx.fillStyle = withAlpha(COLORS.brass, 0.3);
       ctx.fillRect(centre - cellWidth / 2, top + 14, 1.5, 48);
     }
-    drawLabel(ctx, label, centre, top + 22, 12, COLORS.dim, { spacing: 3 });
-    drawLabel(ctx, value, centre, top + 51, 28, color, { spacing: 1 });
+    drawLabel(ctx, label, centre, top + 22, 12, COLORS.dim, { spacing: 2 });
+    drawLabel(ctx, value, centre, top + 51, 26, color, { spacing: 1 });
   });
 }
 
@@ -64,6 +69,7 @@ function currentMessage(game) {
   if (game.multiball.active) return { text: 'MULTIBALL', detail: 'Both ramps score jackpots' };
   if (game.phase === 'attract') return { text: 'PRESS SPACE', detail: 'Three balls. Four missions. Line up the orrery.' };
   if (game.phase === 'over') return { text: 'GAME OVER', detail: 'Press SPACE to play again' };
+  if (game.moon.moonlight > 0) return { text: 'MOONLIGHT', detail: `All scores doubled for ${Math.ceil(game.moon.moonlight)} more seconds` };
   return { text: 'BRASS ORRERY', detail: 'Lit arrows show the shots that pay. Start a mission at the observatory.' };
 }
 
@@ -111,11 +117,12 @@ function drawStatusLamps(ctx, game) {
   const y = CARDS.left.status[0] + 64;
   const saving = ballSaveActive(game.ballSave) && game.phase === 'play';
   const lamps = [
-    ['BALL SAVE', saving && (game.ballSave.waiting || game.ballSave.timeLeft > 3 || blink(game.time, 0.3)), COLORS.green],
+    ['SAVER', saving && (game.ballSave.waiting || game.ballSave.timeLeft > 3 || blink(game.time, 0.3)), COLORS.green],
     ['KICKBACK', game.table.lanes.kickbackLit, COLORS.green],
-    [game.tilt.tilted ? 'TILT' : 'TILT WARN', game.tilt.tilted || game.tilt.warnings > 1, COLORS.red],
+    ['STARGATE', game.table.lanes.gateLit, COLORS.cyan],
+    [game.tilt.tilted ? 'TILT' : 'DANGER', game.tilt.tilted || game.tilt.warnings > 1, COLORS.red],
   ];
-  const cellWidth = (WIDTH - 20) / 3;
+  const cellWidth = (WIDTH - 30) / lamps.length;
   lamps.forEach(([label, lit, color], index) => {
     const x = X + index * (cellWidth + 10);
     ctx.save();
@@ -130,7 +137,7 @@ function drawStatusLamps(ctx, game) {
     ctx.strokeStyle = withAlpha(color, lit ? 1 : 0.4);
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    drawLabel(ctx, label, x + cellWidth / 2, y + 19, 14, lit ? '#06140a' : withAlpha(color, 0.6), { spacing: 1.5 });
+    drawLabel(ctx, label, x + cellWidth / 2, y + 19, 12.5, lit ? '#06140a' : withAlpha(color, 0.6), { spacing: 1 });
   });
 }
 

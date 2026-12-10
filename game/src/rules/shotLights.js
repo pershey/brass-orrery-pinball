@@ -5,6 +5,8 @@ import { POINTS, formatScore } from './score.js';
 import { COMBO_MAX } from './combo.js';
 import { activeMission, nextMission, COMET_ROUTE } from './missions.js';
 import { LOCKS_TO_START } from './multiball.js';
+import { PHASES_TO_FULL } from './moonPhases.js';
+import { nextWarpAward } from './warpAwards.js';
 
 export const SHOT_NAMES = {
   leftOrbit: 'LEFT ORBIT',
@@ -16,6 +18,8 @@ export const SHOT_NAMES = {
   bumpers: 'PLANETS',
   spinner: 'SPINNER',
   topLanes: 'TOP LANES',
+  moon: 'MOON',
+  wormhole: 'WORMHOLE',
 };
 
 export const LAMP_COLORS = {
@@ -26,6 +30,8 @@ export const LAMP_COLORS = {
   combo: '#ffd23f',
   double: '#ff9a2e',
   skill: '#ff7bd5',
+  warp: '#b48cff',
+  moon: '#dfe6f5',
 };
 
 const BIG_SHOTS = ['leftOrbit', 'leftRamp', 'rightRamp', 'rightOrbit'];
@@ -75,6 +81,9 @@ export function describeLitShots(game) {
   }
   if (game.spinnerLit > 0) light('spinner', 'double', 'LIT', `${formatScore(POINTS.spinLit)} a turn`);
   if (game.skillShot.live) light('topLanes', 'skill', 'SKILL SHOT', formatScore(POINTS.skillShot));
+  if (game.supernova > 0) light('bumpers', 'jackpot', 'SUPERNOVA', `${formatScore(POINTS.supernovaBumper)} a hit`);
   if (!multiball.active && !multiball.lockLit) light('dropTargets', 'lock', 'LIGHT LOCK');
+  light('wormhole', 'warp', nextWarpAward(game).name);
+  light('moon', 'moon', game.moon.moonlight > 0 ? 'MOONLIGHT 2X' : 'FULL MOON', `${PHASES_TO_FULL - game.moon.phase} to go`);
   return { lamps, list };
 }

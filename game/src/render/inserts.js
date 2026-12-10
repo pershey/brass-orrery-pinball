@@ -80,7 +80,7 @@ function drawLaneInserts(ctx, game, lamps) {
     drawRoundInsert(ctx, INLANE_SPOTS[side][0], INLANE_SPOTS[side][1], 9, COLORS.amber, game.crossRamp[otherRamp] > 0);
   }
   drawTextInsert(ctx, 'KICK', OUTLANE_SPOTS.left[0], OUTLANE_SPOTS.left[1] - 30, 34, COLORS.green, lanes.kickbackLit || lanes.kickbackFlash > 0);
-  drawRoundInsert(ctx, OUTLANE_SPOTS.right[0], OUTLANE_SPOTS.right[1], 8, COLORS.red, false);
+  drawTextInsert(ctx, 'GATE', OUTLANE_SPOTS.right[0], OUTLANE_SPOTS.right[1] - 30, 34, COLORS.cyan, lanes.gateLit || lanes.gateFlash > 0);
 }
 
 function drawSaucerInserts(ctx, game, lamps) {

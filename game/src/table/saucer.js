@@ -1,7 +1,9 @@
 // The observatory saucer: a hole that catches a ball, holds it while the rules pay out, then kicks it out
-// toward the left flipper.
+// toward the left flipper. A slow ball passing close by is drawn in.
 
+import { pullBallToward } from '../physics/ball.js';
 import { SAUCER_SPOT } from './layout.js';
+import { WELL } from './wormhole.js';
 
 const CATCH_RADIUS = 12;
 const CATCH_MAX_SPEED = 2300;   // the cup's backstop holds all but the hardest shots
@@ -12,10 +14,11 @@ export function createSaucer() {
   return { ...SAUCER_SPOT, r: 15, ball: null, holdFor: 0, rearm: 0, flash: 0 };
 }
 
-/** Catches a ball that rolls over the hole slowly enough. */
-export function catchInSaucer(table, ball) {
+/** Bends a nearby ball toward the hole, as a gravity well does, and catches one that rolls over it slowly enough. */
+export function catchInSaucer(table, ball, dt) {
   const saucer = table.saucer;
   if (saucer.ball || saucer.rearm > 0) return false;
+  pullBallToward(ball, saucer.x, saucer.y, WELL.reach, WELL.strength, dt);
   if (Math.hypot(ball.x - saucer.x, ball.y - saucer.y) > CATCH_RADIUS) return false;
   if (Math.hypot(ball.vx, ball.vy) > CATCH_MAX_SPEED) return false;
   saucer.ball = ball;
