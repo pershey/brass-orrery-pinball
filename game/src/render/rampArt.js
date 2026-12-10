@@ -1,9 +1,10 @@
-// The ramps as they look from above: a steep coloured entry plate on the playfield, then a clear plastic
+// The ramps as they look from above: a steel flap and a steep coloured entry plate, then a clear plastic
 // channel between two wire rails that crosses over the table. Painted once, and drawn above the balls that
 // roll underneath it.
 
 import { COLORS } from './palette.js';
 import { withAlpha, drawLabel } from './brush.js';
+import { SHAPES } from '../table/layout.js';
 
 export const RAMP_COLORS = { left: COLORS.amber, right: COLORS.teal };
 const RAIL_GAUGE = 14;   // half the distance between the two wires
@@ -24,32 +25,59 @@ function traceRail(ctx, points) {
   for (const [x, y] of points) ctx.lineTo(x, y);
 }
 
-function paintEntryPlate(ctx, ramp, color) {
-  const [mx, my] = ramp.mouth;
-  const [tx, ty] = ramp.top;
-  const sideX = -ramp.upY * 20;
-  const sideY = ramp.upX * 20;
-  const plate = ctx.createLinearGradient(mx, my, tx, ty);
-  plate.addColorStop(0, withAlpha(color, 0.25));
-  plate.addColorStop(1, withAlpha(color, 0.75));
-  ctx.fillStyle = plate;
-  ctx.beginPath();
-  ctx.moveTo(mx - sideX, my - sideY);
-  ctx.lineTo(tx - sideX, ty - sideY);
-  ctx.lineTo(tx + sideX, ty + sideY);
-  ctx.lineTo(mx + sideX, my + sideY);
+function fillShape(ctx, points, fill) {
+  traceRail(ctx, points);
   ctx.closePath();
+  ctx.fillStyle = fill;
   ctx.fill();
-  // Chevrons pointing up the ramp.
+}
+
+/**
+ * The way onto a ramp, fitted to the walls that make it: a steel flap that lies open on the playfield below
+ * the end of the short inner wall, then the coloured plate that climbs between that wall and the island.
+ */
+function paintEntryPlate(ctx, ramp, color) {
+  const [, islandTip, islandTop] = SHAPES[`${ramp.side}Island`];
+  const [wallEnd, wallTop] = SHAPES[`${ramp.side}RampWall`];
+  const mouthY = ramp.mouth[1];
+  const topY = wallTop[1];
+  // Where the island's inner edge and the inner wall (carried on past its end, flaring open) are at a height.
+  const islandX = (y) => islandTip[0] + ((islandTop[0] - islandTip[0]) * (islandTip[1] - y)) / (islandTip[1] - islandTop[1]);
+  const flare = (wallEnd[0] - wallTop[0]) * 2.5;
+  const wallX = (y) => (y <= wallEnd[1]
+    ? wallTop[0] + ((wallEnd[0] - wallTop[0]) * (y - topY)) / (wallEnd[1] - topY)
+    : wallEnd[0] + (flare * (y - wallEnd[1])) / (mouthY - wallEnd[1]));
+  const across = (y) => [[islandX(y), y], [wallX(y), y]];
+  const [flapLeft, flapRight] = across(mouthY);
+  const [plateLeft, plateRight] = across(wallEnd[1]);
+
+  const steel = ctx.createLinearGradient(0, mouthY, 0, wallEnd[1]);
+  steel.addColorStop(0, withAlpha(COLORS.steel, 0.5));
+  steel.addColorStop(0.2, withAlpha(COLORS.steel, 0.22));
+  steel.addColorStop(1, withAlpha(color, 0.4));
+  fillShape(ctx, [flapLeft, plateLeft, plateRight, flapRight], steel);
+  const plate = ctx.createLinearGradient(0, wallEnd[1], 0, topY);
+  plate.addColorStop(0, withAlpha(color, 0.45));
+  plate.addColorStop(1, withAlpha(color, 0.85));
+  fillShape(ctx, [plateLeft, [islandX(topY), topY], [wallX(topY), topY], plateRight], plate);
+
+  // The flap's bright front lip, the seam where the plate begins, and chevrons pointing up the ramp.
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = withAlpha('#ffffff', 0.8);
+  ctx.lineWidth = 2.5;
+  traceRail(ctx, [flapLeft, flapRight]);
+  ctx.stroke();
+  ctx.strokeStyle = withAlpha('#0b1020', 0.55);
+  ctx.lineWidth = 2;
+  traceRail(ctx, [plateLeft, plateRight]);
+  ctx.stroke();
   ctx.strokeStyle = withAlpha('#ffffff', 0.85);
   ctx.lineWidth = 3;
-  for (const along of [0.2, 0.45, 0.7]) {
-    const cx = mx + (tx - mx) * along;
-    const cy = my + (ty - my) * along;
-    ctx.beginPath();
-    ctx.moveTo(cx - sideX * 0.55 - ramp.upX * -8, cy - sideY * 0.55 - ramp.upY * -8);
-    ctx.lineTo(cx + ramp.upX * 6, cy + ramp.upY * 6);
-    ctx.lineTo(cx + sideX * 0.55 - ramp.upX * -8, cy + sideY * 0.55 - ramp.upY * -8);
+  for (const y of [mouthY - 16, wallEnd[1] - 10, topY + 12]) {
+    const [[left], [right]] = across(y);
+    const reach = (right - left) * 0.3;
+    traceRail(ctx, [[(left + right) / 2 - reach, y + 9], [(left + right) / 2, y - 3], [(left + right) / 2 + reach, y + 9]]);
     ctx.stroke();
   }
 }

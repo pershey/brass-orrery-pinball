@@ -5,8 +5,9 @@ import { wallSegment, wallArc, wallChain } from '../physics/shapes.js';
 import { GRIP } from '../physics/collide.js';
 
 // The slope is gentle next to the speed of a shot, as on a real table: a ball flies up the playfield almost
-// straight, rattles its speed away on the rubbers, then rolls back down gathering pace.
-export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 980 };
+// straight, rattles its speed away on the rubbers, then rolls back down gathering pace. A rolling ball feels
+// 5/7 of this pull (see physics/ball.js), so it comes down the table at 900.
+export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 1260 };
 
 const DEG = Math.PI / 180;
 const mirrorX = (x) => 604 - x;

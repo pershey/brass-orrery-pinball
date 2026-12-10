@@ -1,12 +1,13 @@
 // The plunger and shooter lane: hold to pull the spring back, release to launch. A short pull drops the
 // ball into the top lanes (the skill shot); a full pull sends it round the orbit to the left flipper.
 
-import { createBall, ballSpeed } from '../physics/ball.js';
+import { createBall, ballSpeed, stopBall } from '../physics/ball.js';
 import { SHOOTER_LANE } from './layout.js';
 
-const MIN_LAUNCH = 1070;
-const MAX_LAUNCH = 2090;
-const AUTO_LAUNCH = 1920;
+// The weakest pull just clears the lane; about 1,700 tops out in the lanes; from 1,800 up the ball rides the arch.
+const MIN_LAUNCH = 1450;
+const MAX_LAUNCH = 2050;
+const AUTO_LAUNCH = 1950;
 const FULL_PULL_TIME = 1.1;
 const AUTO_DELAY = 0.55;
 
@@ -36,9 +37,7 @@ export function relaunchBall(table, ball) {
   if (plunger.queued > 0 || shooterLaneBusy(table)) return false;
   ball.x = plunger.x;
   ball.y = plunger.seatY - ball.r;
-  ball.vx = 0;
-  ball.vy = 0;
-  ball.spin = 0;
+  stopBall(ball);
   plunger.autoIn = AUTO_DELAY;
   return true;
 }

@@ -18,6 +18,11 @@ sound are all written for it.
 - **A ball that rolls and spins.** Every surface has its own bounce and grip (polished steel, brass, rubber), and
   friction turns sliding into spin and spin into swerve. The slope is gentle next to the speed of a shot, as on a
   real table: a ball flies up the playfield almost straight, then rolls back down gathering pace.
+- **A ball with weight.** It does not glide over the playfield, it rolls on it. A ball that has just been struck
+  or has bounced slips, and the playfield brakes it while its roll catches up; a ball that rebounds against its
+  own roll loses much of its speed and curves a little as it bites. Rubber stops that roll, so the ball comes
+  off a post lively; a steel rail leaves it, so the ball comes off dead. A rolling ball gathers pace at 5/7 of
+  the slope's pull, as a solid sphere does.
 - **An orbiting moon.** A steel moon on a brass arm circles the mission dial: a moving target. Every firm hit
   waxes it one phase; the eighth makes a full moon and starts **Moonlight**, every score doubled for 25 seconds.
 - **A wormhole** on the left swallows the ball and drops it out above the planets, bringing back the next
@@ -67,8 +72,9 @@ ball is in play and again in multiball, Grand Alignment and Moonlight.
 ## How it is built
 
 - `game/src/physics/`: fixed 1/120 s ticks cut into 16 substeps (1,920 a second), circle against segment, arc
-  and rotating flipper, with restitution and Coulomb friction at every contact. The fastest ball moves 2 units
-  a substep against a radius of 13, so nothing tunnels.
+  and rotating flipper, with restitution and Coulomb friction at every contact, and a slip-and-roll model of the
+  ball on the playfield (`ball.js`). The fastest ball moves 2 units a substep against a radius of 13, so nothing
+  tunnels.
 - `game/src/table/`: the geometry in one file, and one file for each mechanism.
 - `game/src/rules/`: one file for each rule; `switches.js` is the rule sheet in code.
 - `game/src/audio/`: the mixer, the two voices, the effect recipes and the song.

@@ -47,6 +47,12 @@ export function bounceBallOffPoint(ball, px, py, radius, bounce, grip = GRIP.met
   ball.vx -= drag * ny;
   ball.vy += drag * nx;
   ball.spin -= (drag * 2.5) / ball.r;
+  // The surface also rubs away the roll that carried the ball into it, as far as its grip reaches: rubber
+  // stops that roll, so the ball comes away lively; polished steel leaves it, so the ball comes away dead.
+  const rollIn = ball.rollVx * nx + ball.rollVy * ny;
+  const rub = Math.max(-limit * 2.5, Math.min(limit * 2.5, -rollIn));
+  ball.rollVx += rub * nx;
+  ball.rollVy += rub * ny;
   return -closing;
 }
 

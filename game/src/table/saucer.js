@@ -1,7 +1,7 @@
 // The observatory saucer: a hole that catches a ball, holds it while the rules pay out, then kicks it out
 // toward the left flipper. A slow ball passing close by is drawn in.
 
-import { pullBallToward } from '../physics/ball.js';
+import { pullBallToward, stopBall } from '../physics/ball.js';
 import { SAUCER_SPOT } from './layout.js';
 import { WELL } from './wormhole.js';
 
@@ -27,8 +27,7 @@ export function catchInSaucer(table, ball, dt) {
   ball.heldBy = saucer;
   ball.x = saucer.x;
   ball.y = saucer.y;
-  ball.vx = 0;
-  ball.vy = 0;
+  stopBall(ball);
   table.events.push({ type: 'saucer', x: saucer.x, y: saucer.y });
   return true;
 }

@@ -3,6 +3,7 @@
 // it into the inlane on the same side, feeding the flipper for the next shot.
 
 import { RAMP_ROUTES, TABLE } from './layout.js';
+import { stopBall } from '../physics/ball.js';
 
 const ENTRY_SLOPE = 5000;    // extra downhill pull inside the entry lane, on top of the table's own slope
 const ENTRY_HALF_WIDTH = 20;
@@ -74,9 +75,7 @@ export function tryEnterRamp(table, ramp, ball) {
   const climbSpeed = ball.vx * ramp.upX + ball.vy * ramp.upY;
   if (climbSpeed < 60) return false;
   ball.rail = { ramp, at: 0, speed: Math.min(RAIL_SPEED.most, Math.max(520, climbSpeed)) };
-  ball.vx = 0;
-  ball.vy = 0;
-  ball.spin = 0;
+  stopBall(ball);
   ramp.flash = 1;
   ramp.shots++;
   table.events.push({ type: 'ramp', side: ramp.side, x: ramp.top[0], y: ramp.top[1] });
@@ -106,8 +105,9 @@ export function rideRamp(table, ball, dt) {
   ride.speed = Math.min(RAIL_SPEED.most, Math.max(RAIL_SPEED.least, ride.speed + TABLE.gravity * RAIL_PULL * downhill * dt));
   if (ride.at < ride.ramp.railLength) return;
   ball.rail = null;
-  ball.vx = 0;
+  // It comes off the wire already rolling.
   ball.vy = Math.min(ride.speed, RAIL_SPEED.exit);
+  ball.rollVy = ball.vy;
   table.events.push({ type: 'rampReturn', side: ride.ramp.side, x: ball.x, y: ball.y });
 }
 

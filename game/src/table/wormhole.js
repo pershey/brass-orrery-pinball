@@ -2,7 +2,7 @@
 // far mouth above the planet bumpers. Like the observatory saucer it is a gravity well: a slow ball passing
 // close by is bent toward it.
 
-import { pullBallToward, ballSpeed } from '../physics/ball.js';
+import { pullBallToward, ballSpeed, stopBall } from '../physics/ball.js';
 import { WORMHOLE_SPOTS } from './layout.js';
 
 export const WELL = { reach: 58, strength: 9000 };
@@ -27,9 +27,7 @@ export function catchInWormhole(table, ball, dt) {
   ball.heldBy = hole;
   ball.x = hole.x;
   ball.y = hole.y;
-  ball.vx = 0;
-  ball.vy = 0;
-  ball.spin = 0;
+  stopBall(ball);
   ball.trail.length = 0;
   table.events.push({ type: 'wormhole', x: hole.x, y: hole.y });
   return true;
