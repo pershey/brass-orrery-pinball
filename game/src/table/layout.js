@@ -1,0 +1,110 @@
+// The table's geometry, in table units (640 wide, 1000 tall, y pointing down the slope toward the player).
+// Everything that has a place is named here once; the physics builds its walls from it and the renderer draws it.
+
+import { wallSegment, wallArc, wallChain } from '../physics/shapes.js';
+
+export const TABLE = { width: 640, height: 1000, midX: 302, drainY: 1008, gravity: 1450 };
+
+const DEG = Math.PI / 180;
+const mirrorX = (x) => 604 - x;
+const mirrored = (points) => points.map(([x, y]) => [mirrorX(x), y]);
+
+/** The big arch over the top of the table, and the inner guide that makes the orbit lane beneath it. */
+export const ARCH = { cx: 320, cy: 300, r: 300 };
+export const ORBIT_GUIDE = { r: 254, leftEnd: 236 * DEG, rightStart: 304 * DEG, rightEnd: 340 * DEG };
+
+const leftIsland = [[66, 420], [108, 590], [128, 560], [120, 470]];
+const leftSling = [[112, 706], [112, 788], [184, 832]];
+// The guide ends just above the flipper's round base, so a ball rolls off it onto the bat with no notch to sit in.
+const leftInlaneGuide = [[62, 700], [62, 838], [194, 878]];
+const leftRampWall = [[172, 560], [164, 470]];
+
+export const SHAPES = {
+  // Left edge: the orbit lane leans in, a shelf covers the outlane, then the apron runs down to the drain.
+  leftEdge: [[20, 300], [20, 420], [60, 600], [60, 640], [20, 680], [20, 880], [240, 1012]],
+  rightShelf: [[584, 420], [544, 600], [544, 640], [584, 680]],
+  rightApron: [[584, 880], [364, 1012]],
+  leftGuideDrop: [[66, 300], [66, 420]],
+  rightGuideDrop: [[558.7, 213.1], [538, 300], [538, 420]],
+  leftIsland,
+  rightIsland: mirrored(leftIsland),
+  leftRampWall,
+  rightRampWall: mirrored(leftRampWall),
+  leftSling,
+  rightSling: mirrored(leftSling),
+  leftInlaneGuide,
+  rightInlaneGuide: mirrored(leftInlaneGuide),
+  topLaneLeft: [[178, 89.4], [245, 112], [245, 152]],
+  topLaneRight: [[462, 89.4], [395, 112], [395, 152]],
+  topDividers: [[[295, 106], [295, 152]], [[345, 106], [345, 152]]],
+  shooterDivider: [[584, 350], [584, 1000]],
+  shooterWall: [[620, 300], [620, 1000]],
+  shooterGate: [[620, 300], [584, 350]],
+};
+
+/** Rubber posts that round off the ends of the lane guides. */
+export const POSTS = [
+  [62, 700], [542, 700], [112, 706], [492, 706], [184, 832], [420, 832],
+  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106],
+].map(([x, y]) => ({ x, y, r: 5 }));
+
+// The gap between the resting flipper tips is a little over two balls wide.
+export const FLIPPER_PIVOTS = { left: [200, 892], right: [404, 892] };
+export const BUMPER_SPOTS = [
+  { x: 252, y: 238, name: 'EMBER' },
+  { x: 388, y: 238, name: 'TIDE' },
+  { x: 320, y: 326, name: 'SOL' },
+];
+export const DROP_TARGET_ROW = { y: 455, xs: [252, 277, 303, 328], width: 24, letters: 'STAR' };
+export const SAUCER_SPOT = { x: 404, y: 428 };
+export const SPINNER_SPOT = { x0: 518, x1: 566, y: 500 };
+export const TOP_LANE_SPOTS = [[270, 130], [320, 130], [370, 130]];
+export const INLANE_SPOTS = { left: [87, 770], right: [517, 770] };
+export const OUTLANE_SPOTS = { left: [41, 790], right: [563, 790] };
+export const KICKBACK_SPOT = [41, 852];
+export const SHOOTER_LANE = { x: 602, seatY: 952, left: 584 };
+export const ORBIT_GATES = { left: { x0: 20, x1: 66 }, right: { x0: 538, x1: 584 }, y: 380 };
+export const MISSION_RING = { x: 302, y: 640, r: 46 };
+
+/** Ramp entry lanes (mouth at the bottom, top where the ball is lifted onto the rail) and the rails' routes. */
+const leftRampRail = [[142, 470], [139, 420], [131, 360], [116, 312], [98, 296], [86, 318], [84, 380], [84, 480], [84, 580], [86, 650]];
+export const RAMP_ROUTES = {
+  left: { mouth: [150, 560], top: [142, 470], rail: leftRampRail },
+  right: { mouth: [mirrorX(150), 560], top: [mirrorX(142), 470], rail: mirrored(leftRampRail) },
+};
+
+/** Every fixed wall of the table. Kickers and drop targets add their own walls beside these. */
+export function buildWalls() {
+  const rail = { bounce: 0.15 };
+  const closed = (points) => wallChain([...points, points[0]], rail);
+  const gate = SHAPES.shooterGate;
+  const gateLength = Math.hypot(gate[1][0] - gate[0][0], gate[1][1] - gate[0][1]);
+  return [
+    wallArc(ARCH.cx, ARCH.cy, ARCH.r, Math.PI, 2 * Math.PI, { bounce: 0.1 }),
+    wallArc(ARCH.cx, ARCH.cy, ORBIT_GUIDE.r, Math.PI, ORBIT_GUIDE.leftEnd, rail),
+    wallArc(ARCH.cx, ARCH.cy, ORBIT_GUIDE.r, ORBIT_GUIDE.rightStart, ORBIT_GUIDE.rightEnd, rail),
+    ...wallChain(SHAPES.leftEdge, rail),
+    ...wallChain(SHAPES.rightShelf, rail),
+    ...wallChain(SHAPES.rightApron, rail),
+    ...wallChain(SHAPES.leftGuideDrop, rail),
+    ...wallChain(SHAPES.rightGuideDrop, rail),
+    ...closed(SHAPES.leftIsland),
+    ...closed(SHAPES.rightIsland),
+    ...wallChain(SHAPES.leftRampWall, rail),
+    ...wallChain(SHAPES.rightRampWall, rail),
+    ...wallChain(SHAPES.leftInlaneGuide, rail),
+    ...wallChain(SHAPES.rightInlaneGuide, rail),
+    ...wallChain(SHAPES.topLaneLeft, rail),
+    ...wallChain(SHAPES.topLaneRight, rail),
+    ...SHAPES.topDividers.flatMap((divider) => wallChain(divider, rail)),
+    ...wallChain(SHAPES.shooterDivider, rail),
+    ...wallChain(SHAPES.shooterWall, rail),
+    // The one-way gate at the top of the shooter lane: a launched ball passes up and to the left, nothing comes back.
+    wallSegment(gate[0][0], gate[0][1], gate[1][0], gate[1][1], {
+      bounce: 0.1,
+      passX: -(gate[1][1] - gate[0][1]) / gateLength,
+      passY: (gate[1][0] - gate[0][0]) / gateLength,
+    }),
+    wallSegment(SHOOTER_LANE.left, SHOOTER_LANE.seatY, 620, SHOOTER_LANE.seatY, { bounce: 0 }),
+  ];
+}

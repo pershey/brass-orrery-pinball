@@ -1,0 +1,60 @@
+// Brass Orrery: boot. Builds the game, wires the keyboard and mouse to it, and runs it at a fixed 120 ticks
+// a second while the renderer draws every frame.
+//   index.html              play
+//   index.html?demo=1       watch the robot player
+//   index.html?shot=<name>  draw one frame of a screenshot scene (see demo/shotScenes.js)
+
+import { createGame, updateGame } from './rules/game.js';
+import { TICK } from './physics/world.js';
+import { createRenderer, drawFrame } from './render/drawFrame.js';
+import { listenForControls } from './input/controls.js';
+import { createSfx, unlockSfx, toggleMute, playSounds } from './audio/sfx.js';
+import { runFixedLoop } from './core/loop.js';
+import { createRng } from './core/rng.js';
+import { createAutoPlayer, autoPlay } from './demo/autoPlayer.js';
+import { stageShotScene } from './demo/shotScenes.js';
+
+const canvas = document.getElementById('table');
+const status = document.getElementById('status');
+const params = new URLSearchParams(location.search);
+const renderer = createRenderer(canvas);
+
+function showShotScene(name) {
+  const seed = params.has('seed') ? Number(params.get('seed')) : null;
+  const staged = stageShotScene(name, seed);
+  drawFrame(renderer, staged.game);
+  addEventListener('resize', () => drawFrame(renderer, staged.game));
+  status.textContent = `Scene ${name}: seed ${staged.seed}, ${staged.game.time.toFixed(2)} s into the game, score ${staged.game.board.score}`;
+  document.documentElement.dataset.shot = staged.found ? 'ready' : 'not-found';
+}
+
+function play() {
+  const seed = params.has('seed') ? Number(params.get('seed')) : (Date.now() % 2147483647) + 1;
+  const robot = params.has('demo') ? createAutoPlayer(createRng(seed * 7919)) : null;
+  const game = createGame({ seed, keepScores: !robot });
+  const sfx = createSfx();
+  let paused = false;
+
+  const controls = listenForControls(window, (what) => {
+    if (what === 'gesture') unlockSfx(sfx);
+    if (what === 'pause' && game.phase === 'play') paused = !paused;
+    if (what === 'mute') status.textContent = toggleMute(sfx) ? 'Sound off' : 'Sound on';
+  });
+
+  let announced = '';
+  runFixedLoop(TICK, () => {
+    if (paused) return;
+    updateGame(game, robot ? autoPlay(robot, game, TICK) : controls.read(), TICK);
+    playSounds(sfx, game.sounds);
+    game.sounds.length = 0;
+  }, () => {
+    drawFrame(renderer, game, paused);
+    // The same headline the display shows, for screen readers.
+    const headline = game.board.callout?.text ?? '';
+    if (headline && headline !== announced) status.textContent = `${headline}. Score ${game.board.score}`;
+    announced = headline;
+  });
+}
+
+if (params.has('shot')) showShotScene(params.get('shot'));
+else play();

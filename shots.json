@@ -1,0 +1,6 @@
+[
+  { "name": "1-multiball.jpg", "query": "?shot=multiball" },
+  { "name": "2-mission.jpg", "query": "?shot=mission" },
+  { "name": "3-plunge.jpg", "query": "?shot=plunge" },
+  { "name": "4-bonus.jpg", "query": "?shot=bonus" }
+]

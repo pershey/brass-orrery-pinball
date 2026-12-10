@@ -1,0 +1,48 @@
+// The observatory saucer: a hole that catches a ball, holds it while the rules pay out, then kicks it out
+// toward the left flipper.
+
+import { SAUCER_SPOT } from './layout.js';
+
+const CATCH_RADIUS = 10;
+const CATCH_MAX_SPEED = 1300;
+const EJECT_VELOCITY = [-250, 300];
+const REARM_DELAY = 0.6;
+
+export function createSaucer() {
+  return { ...SAUCER_SPOT, r: 15, ball: null, holdFor: 0, rearm: 0, flash: 0 };
+}
+
+/** Catches a ball that rolls over the hole slowly enough. */
+export function catchInSaucer(table, ball) {
+  const saucer = table.saucer;
+  if (saucer.ball || saucer.rearm > 0) return false;
+  if (Math.hypot(ball.x - saucer.x, ball.y - saucer.y) > CATCH_RADIUS) return false;
+  if (Math.hypot(ball.vx, ball.vy) > CATCH_MAX_SPEED) return false;
+  saucer.ball = ball;
+  saucer.holdFor = 1.2;
+  saucer.flash = 1;
+  ball.heldBy = saucer;
+  ball.x = saucer.x;
+  ball.y = saucer.y;
+  ball.vx = 0;
+  ball.vy = 0;
+  table.events.push({ type: 'saucer', x: saucer.x, y: saucer.y });
+  return true;
+}
+
+/** Counts the hold down and kicks the ball out when it ends. */
+export function updateSaucer(table, dt) {
+  const saucer = table.saucer;
+  saucer.rearm = Math.max(0, saucer.rearm - dt);
+  saucer.flash = Math.max(0, saucer.flash - dt * 2);
+  if (!saucer.ball) return;
+  saucer.holdFor -= dt;
+  if (saucer.holdFor > 0) return;
+  const ball = saucer.ball;
+  ball.heldBy = null;
+  ball.vx = EJECT_VELOCITY[0];
+  ball.vy = EJECT_VELOCITY[1];
+  saucer.ball = null;
+  saucer.rearm = REARM_DELAY;
+  table.events.push({ type: 'saucerEject', x: saucer.x, y: saucer.y });
+}
