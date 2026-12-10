@@ -15,12 +15,13 @@ import { createBallSave, readyBallSave, ballSaveActive, useBallSave, cancelBallS
 import { createBallCounts, countBonus } from './bonus.js';
 import { createTilt, nudgeTable, tickTilt, clearTilt } from './tilt.js';
 import { createMoonPhases, tickMoonPhases } from './moonPhases.js';
-import { loadHighScores, recordHighScore } from './highScores.js';
+import { loadHighScores, recordHighScore, signHighScore, NAME_LENGTH } from './highScores.js';
 import { createLogbook, writeLog, tickLogbook } from './logbook.js';
 import { handleTableEvent } from './switches.js';
 
 export const BALLS_PER_GAME = 3;
 const BONUS_SHOW_TIME = 3;
+const SIGNING_DELAY = 1.2;   // seconds after the game ends before keys sign the score
 
 export function createGame(options = {}) {
   const rng = createRng(options.seed ?? 20261210);
@@ -51,7 +52,9 @@ export function createGame(options = {}) {
     highScores: loadHighScores(),
     keepScores: options.keepScores ?? true,   // false for games the robot plays
     place: -1,
-    sounds: [],               // names of sounds to play this tick; the audio drains it
+    overAt: 0,                // when the last game ended
+    signature: '',            // what the player has typed to sign a high score since the game ended
+    sounds: [],              // names of sounds to play this tick; the audio drains it
     stats: {},                // how often each switch fired, for the soak test
     held: { left: false, right: false, nudge: false, start: false },
   };
@@ -97,6 +100,7 @@ export function startGame(game) {
   game.extraBalls = 0;
   game.bonus = null;
   game.place = -1;
+  game.signature = '';
   serveNewBall(game);
   game.sounds.push('start');
 }
@@ -126,8 +130,31 @@ function afterBonus(game) {
   }
   game.phase = 'over';
   game.place = recordHighScore(game.highScores, game.board.score, game.keepScores);
+  game.overAt = game.time;
   writeLog(game.log, game.place >= 0 ? 'highScore' : 'gameOver');
   game.sounds.push('over');
+}
+
+/** True while a finished game's score is on the high score table and the player may type a name for it. */
+export function signingHighScore(game) {
+  return game.phase === 'over' && game.place >= 0 && game.keepScores;
+}
+
+/**
+ * Takes one key toward the name on a new high score: a letter or digit adds to it, Backspace takes one away.
+ * Returns true when the key was a name key. The score is signed as it is typed; there is nothing to confirm.
+ * A key held down types once, and the first moment after the game ends types nothing: the player's fingers
+ * are still on the flipper keys, which are letters.
+ */
+export function typeSignature(game, key, held = false) {
+  if (!signingHighScore(game)) return false;
+  const letter = /^[a-zA-Z0-9]$/.test(key);
+  if (!letter && key !== 'Backspace') return false;
+  if (game.time - game.overAt < SIGNING_DELAY || (letter && held)) return true;
+  if (letter) game.signature = (game.signature + key.toUpperCase()).slice(0, NAME_LENGTH);
+  else game.signature = game.signature.slice(0, -1);
+  signHighScore(game.highScores, game.place, game.signature);
+  return true;
 }
 
 /** A ball left the table. With others still in play it is just gone; the last one ends the ball unless saved. */
@@ -168,7 +195,7 @@ function readButtons(game, input) {
   left.pressed = live && input.left;
   right.pressed = live && input.right;
   if (input.nudge && !held.nudge) {
-    const result = nudgeTable(tilt, table, game.rng.chance(0.5) ? 1 : -1);
+    const result = nudgeTable(tilt, table, input.nudge);
     if (result === 'tilt') {
       announce(game.board, 'TILT', 'Flippers are dead and the bonus is lost');
       cancelBallSave(game.ballSave);
@@ -180,7 +207,10 @@ function readButtons(game, input) {
   }
 }
 
-/** Advances the game by one fixed tick. `input` is { left, right, plunge, nudge, start }, all booleans. */
+/**
+ * Advances the game by one fixed tick. `input` is { left, right, plunge, nudge, start }: booleans, but for
+ * `nudge`, which is false or the way the table is hit ('left', 'right' or 'up').
+ */
 export function updateGame(game, input, dt = TICK) {
   const { table, held } = game;
   game.time += dt;

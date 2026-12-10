@@ -53,7 +53,7 @@ sound are all written for it.
 ## The rules
 
 - **Missions.** The saucer starts four timed missions, one for each part of the table: Eclipse (drop targets),
-  Comet Chase (the lit ramp or orbit, four in a row), Planetfall (bumpers) and Gravity Well (spinner). Finish all
+  Comet Chase (the lit ramp or orbit, four in a row), Planetfall (bumpers) and Gear Train (spinner). Finish all
   four for **Grand Alignment**, where every ramp and orbit pays 75,000.
 - **Multiball.** Dropping S-T-A-R lights the lock. Two locks and a third shot start three-ball play: both ramps
   score a growing jackpot, and three jackpots light the super jackpot at the saucer.
@@ -62,7 +62,11 @@ sound are all written for it.
 - **Lights tell you what to shoot.** Every arrow on the playfield takes its colour from the rule that lit it, and
   the panel on the right lists the lit shots in order of value.
 - **Supernova.** Every thirtieth bumper hit in a ball sets the planets to 3,000 a hit for fifteen seconds.
-- Ball save, extra ball, nudge and tilt, end-of-ball bonus with a multiplier built at the top lanes, high scores.
+- Ball save, extra ball, end-of-ball bonus with a multiplier built at the top lanes, and a high score table
+  that takes the player's name.
+- **Nudge three ways.** The table can be hit from the left, from the right or from below, and the ball is
+  thrown the way of the hit, so a nudge is aimed. Three in quick succession tilt.
+- **A light show** runs over the lamps while the table waits for a player.
 
 ## The sound
 
@@ -79,8 +83,11 @@ ball is in play and again in multiball, Grand Alignment and Moonlight.
 | Left flipper | `Z`, `A`, left arrow, left shift, or the left mouse button |
 | Right flipper | `/`, `D`, right arrow, right shift, or the right mouse button |
 | Plunger | hold and release `Space` (or down arrow, `Enter`, the middle mouse button) |
-| Nudge | `X` or up arrow |
-| Pause / mute / music on or off | `P` / `M` / `B` |
+| Nudge | `X` hits the table from the left, `.` from the right, up arrow from below |
+| Pause / mute / music on or off / full screen | `P` / `M` / `B` / `F` |
+| Sign a high score | type a name on the game-over plate (it is remembered) |
+
+The game pauses itself when its window loses focus.
 
 ## How it is built
 

@@ -63,7 +63,7 @@ export function describeLitShots(game) {
     if (mission.id === 'eclipse') light('dropTargets', 'mission', 'ECLIPSE', `${left} to go`);
     if (mission.id === 'comet') light(COMET_ROUTE[missions.progress], 'mission', 'COMET CHASE', formatScore(mission.step));
     if (mission.id === 'planetfall') light('bumpers', 'mission', 'PLANETFALL', `${left} to go`);
-    if (mission.id === 'gravity') light('spinner', 'mission', 'GRAVITY WELL', `${left} to go`);
+    if (mission.id === 'gravity') light('spinner', 'mission', 'GEAR TRAIN', `${left} to go`);
   }
   if (multiball.lockLit) {
     const starts = multiball.locked === LOCKS_TO_START - 1;

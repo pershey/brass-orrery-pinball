@@ -85,8 +85,8 @@ function paintHeading(ctx, text, card, side) {
 /** A key cap with its legend; returns the x just past it. */
 function paintKey(ctx, legend, x, y) {
   const width = Math.max(30, 16 + legend.length * 11);
-  roundedRect(ctx, x, y - 14, width, 28, 6);
-  const cap = ctx.createLinearGradient(0, y - 14, 0, y + 14);
+  roundedRect(ctx, x, y - 12, width, 24, 6);
+  const cap = ctx.createLinearGradient(0, y - 12, 0, y + 12);
   cap.addColorStop(0, '#3a4580');
   cap.addColorStop(1, '#141a3c');
   ctx.fillStyle = cap;
@@ -94,7 +94,7 @@ function paintKey(ctx, legend, x, y) {
   ctx.strokeStyle = withAlpha(COLORS.brassLight, 0.65);
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  drawLabel(ctx, legend, x + width / 2, y + 1, 16, COLORS.ink);
+  drawLabel(ctx, legend, x + width / 2, y + 1, 15, COLORS.ink);
   return x + width + 8;
 }
 
@@ -107,10 +107,11 @@ function paintControls(ctx) {
     [['Z', '←'], 'LEFT FLIPPER'],
     [['/', '→'], 'RIGHT FLIPPER'],
     [['SPACE'], 'PLUNGER · HOLD, RELEASE'],
-    [['X'], 'NUDGE', ['P'], 'PAUSE', ['M'], 'MUTE', ['B'], 'MUSIC'],
+    [['X', '.', '↑'], 'NUDGE · FROM LEFT, RIGHT, BELOW'],
+    [['P'], 'PAUSE', ['M'], 'MUTE', ['B'], 'MUSIC', ['F'], 'FULL'],
   ];
   rows.forEach((row, index) => {
-    const y = top + 68 + index * 32;
+    const y = top + 64 + index * 29;
     let at = x;
     for (let part = 0; part < row.length; part += 2) {
       for (const legend of row[part]) at = paintKey(ctx, legend, at, y);
@@ -119,10 +120,10 @@ function paintControls(ctx) {
     }
   });
   for (const [button, row] of [['left', 0], ['right', 1]]) {
-    drawLabel(ctx, `or ${button} mouse button`, side.x + side.width - 22, top + 69 + row * 32, 13, COLORS.dim, { align: 'right', weight: 'normal' });
+    drawLabel(ctx, `or ${button} mouse button`, side.x + side.width - 22, top + 65 + row * 29, 13, COLORS.dim, { align: 'right', weight: 'normal' });
   }
   const facts = ['2 flippers · 3 pop bumpers · 2 ramps · 2 orbits · spinner', 'orbiting moon · wormhole · 4 drop targets · saucer locks', '3-ball multiball · 4 missions · combos · kickback · stargate'];
-  facts.forEach((fact, index) => drawLabel(ctx, fact, x, top + 197 + index * 18, 13.5, COLORS.dim, { align: 'left', weight: 'normal', spacing: 0.5 }));
+  facts.forEach((fact, index) => drawLabel(ctx, fact, x, top + 200 + index * 15.5, 13, COLORS.dim, { align: 'left', weight: 'normal', spacing: 0.5 }));
 }
 
 export function paintCabinet(ctx) {

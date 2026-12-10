@@ -1,9 +1,11 @@
 // Plates laid over the table between balls: the title, the end-of-ball bonus count, game over and pause.
 
 import { formatScore } from '../rules/score.js';
+import { signingHighScore } from '../rules/game.js';
+import { NAME_LENGTH } from '../rules/highScores.js';
 import { TABLE_X } from './view.js';
 import { COLORS, FONTS } from './palette.js';
-import { drawLabel, drawGlassPlate, blink } from './brush.js';
+import { drawLabel, drawGlassPlate, blink, withAlpha } from './brush.js';
 
 const CENTRE = TABLE_X + 302;
 
@@ -40,14 +42,24 @@ function drawBonusPlate(ctx, game) {
 }
 
 function drawGameOverPlate(ctx, game) {
-  drawPlate(ctx, 410, 300);
-  drawLabel(ctx, 'GAME OVER', CENTRE, 462, 46, COLORS.brassLight, { font: FONTS.title, spacing: 5 });
-  drawLabel(ctx, formatScore(game.board.score), CENTRE, 528, 50, COLORS.amber);
+  const signing = signingHighScore(game);
+  drawPlate(ctx, 400, signing ? 336 : 300);
+  drawLabel(ctx, 'GAME OVER', CENTRE, 452, 46, COLORS.brassLight, { font: FONTS.title, spacing: 5 });
+  drawLabel(ctx, formatScore(game.board.score), CENTRE, 518, 50, COLORS.amber);
   const placed = game.place >= 0 ? `High score: place ${game.place + 1} of ${game.highScores.length}` : 'Missions and combos make the big scores';
-  drawLabel(ctx, placed, CENTRE, 582, 20, game.place >= 0 ? COLORS.green : COLORS.ink, { weight: 'normal' });
+  drawLabel(ctx, placed, CENTRE, 572, 20, game.place >= 0 ? COLORS.green : COLORS.ink, { weight: 'normal' });
+  let y = 572;
+  if (signing) {
+    // The name on the score, written as it is typed, with a cursor while there is room for more.
+    y += 38;
+    const name = game.highScores[game.place].name;
+    const cursor = game.signature.length < NAME_LENGTH && blink(game.time, 0.5) ? '_' : ' ';
+    drawLabel(ctx, 'TYPE YOUR NAME', CENTRE - 14, y, 15, COLORS.dim, { align: 'right', spacing: 2 });
+    drawLabel(ctx, `${game.signature ? game.signature : name}${cursor}`, CENTRE + 2, y, 22, game.signature ? COLORS.cyan : withAlpha(COLORS.cyan, 0.55), { align: 'left', spacing: 3 });
+  }
   // The logbook's last line of the game.
-  if (game.log.entry) drawLabel(ctx, game.log.entry.text, CENTRE, 624, 19, '#fff4d6', { font: FONTS.title, spacing: 2 });
-  if (blink(game.time, 1)) drawLabel(ctx, 'PRESS SPACE TO PLAY AGAIN', CENTRE, 670, 24, COLORS.amber, { spacing: 2 });
+  if (game.log.entry) drawLabel(ctx, game.log.entry.text, CENTRE, y + 42, 17, '#fff4d6', { font: FONTS.title, spacing: 2 });
+  if (blink(game.time, 1)) drawLabel(ctx, 'PRESS SPACE TO PLAY AGAIN', CENTRE, y + 88, 24, COLORS.amber, { spacing: 2 });
 }
 
 export function drawOverlays(ctx, game, paused) {

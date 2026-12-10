@@ -4,7 +4,7 @@
 //   index.html?demo=1       watch the robot player
 //   index.html?shot=<name>  draw one frame of a screenshot scene (see demo/shotScenes.js)
 
-import { createGame, updateGame } from './rules/game.js';
+import { createGame, updateGame, typeSignature } from './rules/game.js';
 import { TICK } from './physics/world.js';
 import { createRenderer, drawFrame } from './render/drawFrame.js';
 import { listenForControls } from './input/controls.js';
@@ -30,6 +30,12 @@ function showShotScene(name) {
   document.documentElement.dataset.shot = staged.found ? 'ready' : 'not-found';
 }
 
+function toggleFullScreen() {
+  // A browser may refuse (an embedded frame without the permission, say); the game plays on in its window.
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
 function play() {
   const seed = params.has('seed') ? Number(params.get('seed')) : (Date.now() % 2147483647) + 1;
   const robot = params.has('demo') ? createAutoPlayer(createRng(seed * 7919)) : null;
@@ -41,9 +47,12 @@ function play() {
   const controls = listenForControls(window, (what) => {
     if (what === 'gesture') unlockAudio(audio);
     if (what === 'pause' && game.phase === 'play') paused = !paused;
+    // A player who looks away comes back to the ball where they left it. The robot plays on.
+    if (what === 'away' && game.phase === 'play' && !robot) paused = true;
     if (what === 'mute' && audio.mixer) status.textContent = toggleMute(audio.mixer) ? 'Sound off' : 'Sound on';
     if (what === 'music' && audio.mixer) status.textContent = toggleMusic(audio.mixer) ? 'Music on' : 'Music off';
-  });
+    if (what === 'fullscreen') toggleFullScreen();
+  }, (key, held) => typeSignature(game, key, held));
 
   let announced = '';
   runFixedLoop(TICK, () => {

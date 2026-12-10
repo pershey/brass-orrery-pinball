@@ -16,7 +16,13 @@ const SHOT_ARROWS = {
   rightOrbit: { x: 492, y: 640, turn: 0.4 },
 };
 
+// While no game is on, the lamps run a show of their own: waves of light climb the table from the flippers,
+// bending outward as they go. `showTime` is the clock of the show, or -1 while a game is being played.
+let showTime = -1;
+const inShow = (x, y) => showTime >= 0 && Math.sin(showTime * 4.4 + y * 0.017 - Math.abs(x - 302) * 0.011) > 0.6;
+
 function drawArrowInsert(ctx, arrow, color, lit) {
+  lit = lit || inShow(arrow.x, arrow.y);
   ctx.save();
   ctx.translate(arrow.x, arrow.y);
   ctx.rotate(arrow.turn);
@@ -36,6 +42,7 @@ function drawArrowInsert(ctx, arrow, color, lit) {
 }
 
 function drawRoundInsert(ctx, x, y, radius, color, lit) {
+  lit = lit || inShow(x, y);
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fillStyle = lit ? color : withAlpha(color, 0.14);
@@ -47,6 +54,7 @@ function drawRoundInsert(ctx, x, y, radius, color, lit) {
 }
 
 function drawTextInsert(ctx, text, x, y, width, color, lit) {
+  lit = lit || inShow(x, y);
   roundedRect(ctx, x - width / 2, y - 9, width, 18, 5);
   ctx.fillStyle = lit ? color : withAlpha(color, 0.14);
   ctx.fill();
@@ -133,7 +141,7 @@ function drawBonusRow(ctx, game) {
     drawLabel(ctx, `${step}X`, x, y + 1, 9.5, game.bonusX >= step ? '#101010' : withAlpha(COLORS.brassLight, 0.75));
   }
   const saving = ballSaveActive(game.ballSave) && game.phase === 'play';
-  const lit = (saving && blink(game.time, 0.5)) || game.extraBalls > 0;
+  const lit = (saving && blink(game.time, 0.5)) || game.extraBalls > 0 || inShow(302, 872);
   roundedRect(ctx, 302 - 44, 872 - 12, 88, 24, 6);
   ctx.fillStyle = lit ? COLORS.green : withAlpha(COLORS.green, 0.14);
   ctx.fill();
@@ -145,6 +153,7 @@ function drawBonusRow(ctx, game) {
 }
 
 export function drawInserts(ctx, game, lamps) {
+  showTime = game.phase === 'attract' || game.phase === 'over' ? game.time : -1;
   drawMissionRing(ctx, game);
   drawBonusRow(ctx, game);
   drawShotArrows(ctx, game, lamps);

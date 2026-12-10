@@ -112,9 +112,9 @@ export function drawWormhole(ctx, game, lamps) {
     ctx.fill();
   }
   const label = { outline: 'rgba(3,4,14,0.8)', outlineWidth: 4 };
-  drawLabel(ctx, 'WORMHOLE', x - 4, y - 30, 12, withAlpha(COLORS.brassLight, 0.95), { spacing: 1.5, ...label });
-  // What the next warp awards is written above the name; the targets are close below the hole.
-  if (lamps.wormhole) drawLabel(ctx, lamps.wormhole.why, x - 4, y - 46, 10, WARP, { outline: 'rgba(0,0,0,0.8)', outlineWidth: 3 });
+  // The name and, above it, what the next warp awards, both set clear of the ramp that passes beside the hole.
+  drawLabel(ctx, 'WORMHOLE', x - 28, y - 30, 12, withAlpha(COLORS.brassLight, 0.95), { align: 'left', spacing: 1.5, ...label });
+  if (lamps.wormhole) drawLabel(ctx, lamps.wormhole.why, x - 28, y - 46, 10, WARP, { align: 'left', outline: 'rgba(0,0,0,0.8)', outlineWidth: 3 });
   drawMouth(ctx, exitX, exitY, 11, -game.time * 2.6, 0.25 + hole.exitFlash * 0.75);
 }
 

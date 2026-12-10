@@ -5,7 +5,7 @@ export const MISSIONS = [
   { id: 'eclipse', name: 'ECLIPSE', goal: 'Drop all four STAR targets', need: 4, time: 45, award: 150000, step: 10000 },
   { id: 'comet', name: 'COMET CHASE', goal: 'Hit the lit ramp or orbit, four in a row', need: 4, time: 45, award: 200000, step: 40000 },
   { id: 'planetfall', name: 'PLANETFALL', goal: 'Twenty hits on the planet bumpers', need: 20, time: 35, award: 120000, step: 3000 },
-  { id: 'gravity', name: 'GRAVITY WELL', goal: 'Thirty turns of the spinner', need: 30, time: 40, award: 150000, step: 3000 },
+  { id: 'gravity', name: 'GEAR TRAIN', goal: 'Thirty turns of the spinner', need: 30, time: 40, award: 150000, step: 3000 },
 ];
 
 /** The shots Comet Chase lights, in order: it sweeps across the table and back. */
