@@ -6,7 +6,7 @@ import { describeLitShots } from '../rules/shotLights.js';
 import { SCREEN, TABLE_X, fitCanvas, paintLayer } from './view.js';
 import { paintCabinet } from './cabinetArt.js';
 import { paintPlayfield } from './playfieldArt.js';
-import { paintRamps } from './rampArt.js';
+import { paintRamps, drawRampLights } from './rampArt.js';
 import { drawInserts } from './inserts.js';
 import { drawBumpers, drawSlingshots, drawDropTargets, drawSpinner, drawFlippers, drawPlunger } from './mechanisms.js';
 import { drawMoon, drawWormhole, drawStargate } from './orreryArt.js';
@@ -60,6 +60,7 @@ export function drawFrame(renderer, game, paused = false) {
   for (const ball of game.table.balls) if (!ball.rail && ball.heldBy !== game.table.wormhole) drawBall(ctx, ball);
   drawFlippers(ctx, game);
   ctx.drawImage(layers.ramps, 0, 0, TABLE.width, TABLE.height);
+  drawRampLights(ctx, game, lamps);
   for (const ball of game.table.balls) if (ball.rail) drawBall(ctx, ball, 1);
   drawScorePopups(ctx, game.board);
   if (game.phase === 'play') drawLogEntry(ctx, game.log.entry);

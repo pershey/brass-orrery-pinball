@@ -43,6 +43,9 @@ sound are all written for it.
 - **Three planet pop bumpers** (Ember, Tide and Sol) and two slingshots.
 - **Two ramps.** Each starts as a steep entry lane the ball has to climb, between smooth guides that gather a
   shot from the far flipper; make the top and the ball coasts along a wire rail over the table to the inlane on the same side.
+  The rails are drawn as the rest of the instrument is made: tubes of dark glass full of starlight between brass
+  wires, graduated like an orrery's rings and held by riveted hoops, with lights running along them that burn
+  bright while the ramp is a lit shot.
 - **A two-way orbit** round the arch, with a **spinner** in its right lane.
 - **Four S-T-A-R drop targets**, an **observatory saucer**, three top rollover lanes with lane change,
   inlanes, outlanes, a kickback, and a plunger with a skill shot.
