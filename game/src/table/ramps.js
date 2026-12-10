@@ -6,7 +6,7 @@ import { RAMP_ROUTES, TABLE } from './layout.js';
 import { stopBall } from '../physics/ball.js';
 
 const ENTRY_SLOPE = 5000;    // extra downhill pull inside the entry lane, on top of the table's own slope
-const ENTRY_HALF_WIDTH = 20;
+const ENTRY_HALF_WIDTH = 24;
 // On the wire the ball coasts: it slows on the way up the table and gathers speed on the way back down.
 const RAIL_PULL = 0.34;        // the share of the table's slope the nearly level wire has
 const RAIL_SPEED = { least: 300, most: 1100, exit: 620 };

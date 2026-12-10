@@ -1,13 +1,13 @@
 // The high score table, kept in the browser's local storage when it allows one.
 
-const STORAGE_KEY = 'brass-orrery.high-scores.v1';
+const STORAGE_KEY = 'brass-orrery.high-scores.v2';
 const TABLE_SIZE = 5;
 const HOUSE_SCORES = [
-  { name: 'MERIDIAN', score: 2500000 },
-  { name: 'PERIHELION', score: 1500000 },
-  { name: 'SOLSTICE', score: 900000 },
-  { name: 'EQUINOX', score: 500000 },
-  { name: 'APPRENTICE', score: 200000 },
+  { name: 'MERIDIAN', score: 12000000 },
+  { name: 'PERIHELION', score: 7500000 },
+  { name: 'SOLSTICE', score: 4000000 },
+  { name: 'EQUINOX', score: 2000000 },
+  { name: 'APPRENTICE', score: 750000 },
 ];
 
 function storage() {

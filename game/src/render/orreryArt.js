@@ -112,8 +112,8 @@ export function drawWormhole(ctx, game, lamps) {
     ctx.fill();
   }
   const label = { outline: 'rgba(3,4,14,0.8)', outlineWidth: 4 };
-  drawLabel(ctx, 'WORMHOLE', x, y - 30, 12, withAlpha(COLORS.brassLight, 0.95), { spacing: 1.5, ...label });
-  if (lamps.wormhole) drawLabel(ctx, lamps.wormhole.why, x, y + 33, 10, WARP, { outline: 'rgba(0,0,0,0.8)', outlineWidth: 3 });
+  drawLabel(ctx, 'WORMHOLE', x + 4, y - 30, 12, withAlpha(COLORS.brassLight, 0.95), { spacing: 1.5, ...label });
+  if (lamps.wormhole) drawLabel(ctx, lamps.wormhole.why, x + 16, y + 33, 10, WARP, { outline: 'rgba(0,0,0,0.8)', outlineWidth: 3 });
   drawMouth(ctx, exitX, exitY, 11, -game.time * 2.6, 0.25 + hole.exitFlash * 0.75);
 }
 

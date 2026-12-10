@@ -7,7 +7,7 @@ import { WORMHOLE_SPOTS } from './layout.js';
 
 export const WELL = { reach: 58, strength: 9000 };
 const CATCH_RADIUS = 12;
-const CATCH_MAX_SPEED = 2300;
+const CATCH_MAX_SPEED = 3400;   // a full shot from either flipper is swallowed
 const TRANSIT_TIME = 0.75;
 const REARM_DELAY = 0.8;
 

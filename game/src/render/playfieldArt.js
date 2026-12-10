@@ -147,14 +147,15 @@ function paintRails(ctx) {
   ctx.strokeStyle = COLORS.steel;
   ctx.lineWidth = 2.5;
   ctx.stroke();
+  // Rubber-ringed posts are orange; the bare studs at the mouths of the ramps and orbits are steel.
   for (const post of POSTS) {
-    ctx.fillStyle = '#2a0f08';
+    ctx.fillStyle = post.steel ? '#10141c' : '#2a0f08';
     ctx.beginPath();
     ctx.arc(post.x, post.y, post.r + 2.5, 0, Math.PI * 2);
     ctx.fill();
     const rubber = ctx.createRadialGradient(post.x - 2, post.y - 2, 0.5, post.x, post.y, post.r);
-    rubber.addColorStop(0, '#ffc9a8');
-    rubber.addColorStop(1, COLORS.rubber);
+    rubber.addColorStop(0, post.steel ? '#ffffff' : '#ffc9a8');
+    rubber.addColorStop(1, post.steel ? '#8d99ad' : COLORS.rubber);
     ctx.fillStyle = rubber;
     ctx.beginPath();
     ctx.arc(post.x, post.y, post.r, 0, Math.PI * 2);
@@ -168,7 +169,7 @@ function paintLabels(ctx) {
   drawLabel(ctx, 'ORBIT', 43, 250, 17, brass, { rotate: -Math.PI / 2, spacing: 5, ...edge });
   drawLabel(ctx, 'ORBIT', 562, 330, 17, brass, { rotate: Math.PI / 2, spacing: 5, ...edge });
   drawLabel(ctx, 'SPINNER', 567, 596, 11, brass, { rotate: 1.36, spacing: 1, ...edge });
-  drawLabel(ctx, 'OBSERVATORY', SAUCER_SPOT.x, SAUCER_SPOT.y - 30, 12, brass, { spacing: 1.5, ...edge });
+  drawLabel(ctx, 'OBSERVATORY', SAUCER_SPOT.x - 6, SAUCER_SPOT.y - 30, 12, brass, { spacing: 1.5, ...edge });
   drawLabel(ctx, 'STAR TARGETS', 302, DROP_TARGET_ROW.y - 20, 12, brass, { spacing: 2, ...edge });
   drawLabel(ctx, 'DRAIN', 302, 984, 22, COLORS.red, { spacing: 7, ...edge });
   drawLabel(ctx, 'OUT', 41, 826, 11, COLORS.red, edge);

@@ -6,7 +6,7 @@ import { SAUCER_SPOT } from './layout.js';
 import { WELL } from './wormhole.js';
 
 const CATCH_RADIUS = 12;
-const CATCH_MAX_SPEED = 2300;   // the cup's backstop holds all but the hardest shots
+const CATCH_MAX_SPEED = 3400;   // the cup's backstop holds a full shot from either flipper
 const EJECT_VELOCITY = [-250, 300];
 const REARM_DELAY = 0.6;
 

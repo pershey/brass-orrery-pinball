@@ -2,7 +2,7 @@
 // flippers swing, balls move and collide in every substep, so a fast ball never skips past a wall or a bat.
 
 import { integrateBall, rememberBallPosition, ballSpeed } from './ball.js';
-import { bounceBallOffWall, bounceBallOffPoint, collideBallPair, GRIP } from './collide.js';
+import { bounceBallOffWall, bounceBallOffPoint, collideBallPair } from './collide.js';
 import { swingFlipper, strikeBallWithFlipper } from './flipper.js';
 import { TABLE } from '../table/layout.js';
 import { touchBumpers, coolBumpers } from '../table/bumpers.js';
@@ -18,7 +18,6 @@ import { catchInWormhole, updateWormhole } from '../table/wormhole.js';
 
 export const TICK = 1 / 120;
 export const SUBSTEPS = 16;
-const POST_BOUNCE = 0.7;
 const STUCK_AFTER = 4;
 
 function moveBall(table, ball, dt) {
@@ -33,8 +32,8 @@ function moveBall(table, ball, dt) {
     const impact = bounceBallOffWall(ball, wall);
     if (impact >= 0 && wall.onHit) wall.onHit(table, ball, impact);
   }
-  for (const post of table.posts) bounceBallOffPoint(ball, post.x, post.y, post.r, POST_BOUNCE, GRIP.rubber);
-  for (const flipper of table.flippers) strikeBallWithFlipper(ball, flipper);
+  for (const post of table.posts) bounceBallOffPoint(ball, post.x, post.y, post.r, post.bounce, post.grip);
+  for (const flipper of table.flippers) strikeBallWithFlipper(ball, flipper, dt);
   touchBumpers(table, ball);
   touchMoon(table, ball);
   if (catchInSaucer(table, ball, dt) || catchInWormhole(table, ball, dt)) return;

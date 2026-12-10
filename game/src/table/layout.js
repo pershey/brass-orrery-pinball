@@ -18,13 +18,15 @@ export const ARCH = { cx: 320, cy: 300, r: 300 };
 export const ORBIT_GUIDE = { r: 254, leftEnd: 236 * DEG, rightStart: 304 * DEG, rightEnd: 340 * DEG };
 
 // Each island is a wedge with a rubber post at its point. A shot from the far flipper glances off its inner
-// edge and up the ramp, or off its outer edge and up the orbit; only the post itself turns a ball away.
-const leftIsland = [[66, 420], [124, 585], [120, 470]];
+// edge and up the ramp, or off its outer edge and up the orbit; only its very point turns a ball away.
+// The point of the island is where the far flipper's shots divide: it sits where the fan of shots is still
+// gentle (about 62 degrees), so there is time to choose a side, and the ramp lane beside it is two balls wide.
+const leftIsland = [[66, 420], [152, 585], [148, 470]];
 const leftSling = [[112, 706], [112, 788], [184, 832]];
 // The guide ends just above the flipper's round base, so a ball rolls off it onto the bat with no notch to sit in.
-const leftInlaneGuide = [[62, 700], [62, 838], [194, 878]];
+const leftInlaneGuide = [[62, 700], [62, 838], [192, 878]];
 // The ramp's inner wall is short, so a shot can come in under its end and be gathered by the island's edge.
-const leftRampWall = [[168, 512], [164, 470]];
+const leftRampWall = [[201, 512], [197, 470]];
 
 export const SHAPES = {
   // Left edge: the orbit lane's outer wall leans in as one long guide and shelters the outlane below it, then
@@ -50,21 +52,32 @@ export const SHAPES = {
   shooterGate: [[620, 300], [584, 350]],
 };
 
-/** Rubber posts that round off the ends of the lane guides. */
-export const POSTS = [
+/**
+ * Posts that round off the ends of the lane guides. Most wear a rubber ring and throw a ball back. The two at
+ * the ends of the ramps' inner walls are bare steel studs: a shot that clips one slides past it into the lane
+ * instead of being turned away, so a shot a little off line still goes in. The islands' points have no post
+ * at all: a bare point divides the shots cleanly.
+ */
+const RUBBER_POSTS = [
   [62, 700], [542, 700], [112, 706], [492, 706], [184, 832], [420, 832],
-  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106], [124, 585], [480, 585], [168, 512], [436, 512],
-].map(([x, y]) => ({ x, y, r: 5 }));
+  [245, 152], [295, 152], [345, 152], [395, 152], [295, 106], [345, 106],
+];
+const STEEL_STUDS = [leftRampWall[0], mirrored(leftRampWall)[0]];
+export const POSTS = [
+  ...RUBBER_POSTS.map(([x, y]) => ({ x, y, r: 5, bounce: 0.7, grip: GRIP.rubber, steel: false })),
+  ...STEEL_STUDS.map(([x, y]) => ({ x, y, r: 5, bounce: 0.35, grip: GRIP.polished, steel: true })),
+];
 
-// The gap between the resting flipper tips is a little over two balls wide.
-export const FLIPPER_PIVOTS = { left: [200, 892], right: [404, 892] };
+// The gap between the resting flipper tips is about a ball and a half wide. It sets how hard the table is more
+// than anything else on it: four units wider and the robot's ball time falls to a third.
+export const FLIPPER_PIVOTS = { left: [198, 892], right: [406, 892] };
 export const BUMPER_SPOTS = [
   { x: 262, y: 236, name: 'EMBER' },
   { x: 378, y: 236, name: 'TIDE' },
   { x: 320, y: 322, name: 'SOL' },
 ];
 export const DROP_TARGET_ROW = { y: 455, xs: [252, 277, 303, 328], width: 24, letters: 'STAR' };
-export const SAUCER_SPOT = { x: 404, y: 428 };
+export const SAUCER_SPOT = { x: 392, y: 428 };
 export const SPINNER_SPOT = { x0: 518, x1: 566, y: 500 };
 export const TOP_LANE_SPOTS = [[270, 130], [320, 130], [370, 130]];
 export const INLANE_SPOTS = { left: [87, 770], right: [517, 770] };
@@ -74,17 +87,17 @@ export const SHOOTER_LANE = { x: 602, seatY: 952, left: 584 };
 export const ORBIT_GATES = { left: { x0: 20, x1: 66 }, right: { x0: 538, x1: 584 }, y: 380 };
 export const MISSION_RING = { x: 302, y: 640, r: 46 };
 /** The moon circles the mission dial: a moving target in the middle of the table. */
-export const MOON_ORBIT = { cx: 302, cy: 640, orbit: 78, period: 9 };
+export const MOON_ORBIT = { cx: 302, cy: 640, orbit: 68, period: 9 };
 /** The wormhole swallows a ball on the left and drops it out above the planets. */
-export const WORMHOLE_SPOTS = { x: 200, y: 428, exitX: 320, exitY: 192 };
+export const WORMHOLE_SPOTS = { x: 212, y: 428, exitX: 320, exitY: 192 };
 /** The stargate in the right outlane passes a ball through the wall into the shooter lane while it is lit. */
 export const STARGATE_SPOT = [563, 852];
 
 /** Ramp entry lanes (mouth at the bottom, top where the ball is lifted onto the rail) and the rails' routes. */
-const leftRampRail = [[142, 470], [139, 420], [131, 360], [116, 312], [98, 296], [86, 318], [84, 380], [84, 480], [84, 580], [86, 650]];
+const leftRampRail = [[173, 470], [166, 425], [151, 368], [133, 318], [108, 296], [90, 316], [84, 380], [84, 480], [84, 580], [86, 650]];
 export const RAMP_ROUTES = {
-  left: { mouth: [150, 560], top: [142, 470], rail: leftRampRail },
-  right: { mouth: [mirrorX(150), 560], top: [mirrorX(142), 470], rail: mirrored(leftRampRail) },
+  left: { mouth: [178, 560], top: [173, 470], rail: leftRampRail },
+  right: { mouth: [mirrorX(178), 560], top: [mirrorX(173), 470], rail: mirrored(leftRampRail) },
 };
 
 /** Every fixed wall of the table. Kickers and drop targets add their own walls beside these. */
