@@ -40,12 +40,14 @@ function drawBonusPlate(ctx, game) {
 }
 
 function drawGameOverPlate(ctx, game) {
-  drawPlate(ctx, 430, 260);
-  drawLabel(ctx, 'GAME OVER', CENTRE, 482, 46, COLORS.brassLight, { font: FONTS.title, spacing: 5 });
-  drawLabel(ctx, formatScore(game.board.score), CENTRE, 548, 50, COLORS.amber);
+  drawPlate(ctx, 410, 300);
+  drawLabel(ctx, 'GAME OVER', CENTRE, 462, 46, COLORS.brassLight, { font: FONTS.title, spacing: 5 });
+  drawLabel(ctx, formatScore(game.board.score), CENTRE, 528, 50, COLORS.amber);
   const placed = game.place >= 0 ? `High score: place ${game.place + 1} of ${game.highScores.length}` : 'Missions and combos make the big scores';
-  drawLabel(ctx, placed, CENTRE, 604, 20, game.place >= 0 ? COLORS.green : COLORS.ink, { weight: 'normal' });
-  if (blink(game.time, 1)) drawLabel(ctx, 'PRESS SPACE TO PLAY AGAIN', CENTRE, 650, 24, COLORS.amber, { spacing: 2 });
+  drawLabel(ctx, placed, CENTRE, 582, 20, game.place >= 0 ? COLORS.green : COLORS.ink, { weight: 'normal' });
+  // The logbook's last line of the game.
+  if (game.log.entry) drawLabel(ctx, game.log.entry.text, CENTRE, 624, 19, '#fff4d6', { font: FONTS.title, spacing: 2 });
+  if (blink(game.time, 1)) drawLabel(ctx, 'PRESS SPACE TO PLAY AGAIN', CENTRE, 670, 24, COLORS.amber, { spacing: 2 });
 }
 
 export function drawOverlays(ctx, game, paused) {

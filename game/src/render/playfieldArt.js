@@ -169,8 +169,8 @@ function paintLabels(ctx) {
   drawLabel(ctx, 'ORBIT', 43, 250, 17, brass, { rotate: -Math.PI / 2, spacing: 5, ...edge });
   drawLabel(ctx, 'ORBIT', 562, 330, 17, brass, { rotate: Math.PI / 2, spacing: 5, ...edge });
   drawLabel(ctx, 'SPINNER', 567, 596, 11, brass, { rotate: 1.36, spacing: 1, ...edge });
-  drawLabel(ctx, 'OBSERVATORY', SAUCER_SPOT.x - 6, SAUCER_SPOT.y - 30, 12, brass, { spacing: 1.5, ...edge });
-  drawLabel(ctx, 'STAR TARGETS', 302, DROP_TARGET_ROW.y - 20, 12, brass, { spacing: 2, ...edge });
+  drawLabel(ctx, 'OBSERVATORY', SAUCER_SPOT.x + 4, SAUCER_SPOT.y - 30, 12, brass, { spacing: 1.5, ...edge });
+  drawLabel(ctx, 'STAR', 302, DROP_TARGET_ROW.y - 20, 12, brass, { spacing: 4, ...edge });
   drawLabel(ctx, 'DRAIN', 302, 984, 22, COLORS.red, { spacing: 7, ...edge });
   drawLabel(ctx, 'OUT', 41, 826, 11, COLORS.red, edge);
   drawLabel(ctx, 'OUT', 563, 826, 11, COLORS.red, edge);

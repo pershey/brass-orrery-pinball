@@ -12,6 +12,7 @@ const games = Number(process.argv[2] ?? 20);
 const maxSeconds = Number(process.argv[3] ?? 900);
 
 const totals = {};
+const logLines = {};
 let badNumbers = 0;
 let ballsPlayed = 0;
 let playSeconds = 0;
@@ -35,6 +36,7 @@ for (let seed = 1; seed <= games; seed++) {
     if (game.phase === 'over') break;
   }
   for (const [type, count] of Object.entries(game.stats)) totals[type] = (totals[type] ?? 0) + count;
+  for (const [line, count] of Object.entries(game.log.written)) logLines[line] = (logLines[line] ?? 0) + count;
   scores.push(game.board.score);
   console.log(`seed ${String(seed).padStart(2)}  ${game.phase === 'over' ? 'finished' : 'TIMED OUT'}  ${game.time.toFixed(0).padStart(4)} s  score ${game.board.score.toLocaleString('en-US')}`);
 }
@@ -45,6 +47,7 @@ console.log('\nswitch counts:', JSON.stringify(totals));
 console.log(`balls played ${ballsPlayed}, mean ball time ${(playSeconds / Math.max(1, ballsPlayed)).toFixed(1)} s, top speed ${topSpeed.toFixed(0)}`);
 console.log(`median score ${scores.sort((a, b) => a - b)[Math.floor(scores.length / 2)].toLocaleString('en-US')}`);
 console.log(`bad numbers ${badNumbers}, escaped ${totals.escaped ?? 0}, unstuck ${totals.unstuck ?? 0}, shots never made: ${missing.join(', ') || 'none'}`);
+console.log(`logbook lines written: ${Object.keys(logLines).length} different`, JSON.stringify(logLines));
 console.log(`(${((Date.now() - started) / 1000).toFixed(1)} s of real time)`);
 const failed = badNumbers > 0 || (totals.escaped ?? 0) > 0 || (totals.unstuck ?? 0) > 0 || missing.length > 0;
 process.exitCode = failed ? 1 : 0;

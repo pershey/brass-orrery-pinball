@@ -10,10 +10,10 @@ import { withAlpha, drawGlow, drawLabel, blink, roundedRect } from './brush.js';
 
 /** Where each shot's arrow sits and which way it points (radians, 0 = up the table). */
 const SHOT_ARROWS = {
-  leftOrbit: { x: 102, y: 636, turn: -0.4 },
-  leftRamp: { x: 178, y: 604, turn: -0.06 },
-  rightRamp: { x: 426, y: 604, turn: 0.06 },
-  rightOrbit: { x: 502, y: 636, turn: 0.4 },
+  leftOrbit: { x: 112, y: 640, turn: -0.4 },
+  leftRamp: { x: 194, y: 604, turn: -0.06 },
+  rightRamp: { x: 410, y: 604, turn: 0.06 },
+  rightOrbit: { x: 492, y: 640, turn: 0.4 },
 };
 
 function drawArrowInsert(ctx, arrow, color, lit) {
@@ -90,11 +90,11 @@ function drawSaucerInserts(ctx, game, lamps) {
   if (lamp && flashing) drawGlow(ctx, x, y, 46, lamp.color, 1);
   const { multiball, missions } = game;
   const missionLit = missions.ready && missions.active < 0 && missions.alignment <= 0 && game.phase === 'play';
-  // The two lamps sit to the inside of the hole, clear of the ramp beside it.
-  drawTextInsert(ctx, 'MISSION', x - 18, y + 32, 58, COLORS.cyan, missionLit && flashing);
-  drawTextInsert(ctx, 'LOCK', x - 25, y + 53, 44, COLORS.green, multiball.lockLit && !flashing);
+  // The lamps sit above the hole, in the clear field under the planets: the targets are close below it.
+  drawTextInsert(ctx, 'MISSION', x + 4, y - 68, 58, COLORS.cyan, missionLit && flashing);
+  drawTextInsert(ctx, 'LOCK', x + 4, y - 49, 44, COLORS.green, multiball.lockLit && !flashing);
   for (let lock = 0; lock < 2; lock++) {
-    drawRoundInsert(ctx, x + 36, y - 8 + lock * 18, 6, COLORS.green, multiball.locked > lock || multiball.active);
+    drawRoundInsert(ctx, x + 4 + (lock ? 32 : -32), y - 49, 6, COLORS.green, multiball.locked > lock || multiball.active);
   }
 }
 

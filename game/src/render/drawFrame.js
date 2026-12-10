@@ -11,7 +11,7 @@ import { drawInserts } from './inserts.js';
 import { drawBumpers, drawSlingshots, drawDropTargets, drawSpinner, drawFlippers, drawPlunger } from './mechanisms.js';
 import { drawMoon, drawWormhole, drawStargate } from './orreryArt.js';
 import { drawBall } from './ballArt.js';
-import { drawScorePopups } from './effects.js';
+import { drawScorePopups, drawLogEntry } from './effects.js';
 import { drawDisplayPanel } from './displayPanel.js';
 import { drawMissionPanel } from './missionPanel.js';
 import { drawOverlays } from './overlays.js';
@@ -62,6 +62,7 @@ export function drawFrame(renderer, game, paused = false) {
   ctx.drawImage(layers.ramps, 0, 0, TABLE.width, TABLE.height);
   for (const ball of game.table.balls) if (ball.rail) drawBall(ctx, ball, 1);
   drawScorePopups(ctx, game.board);
+  if (game.phase === 'play') drawLogEntry(ctx, game.log.entry);
   ctx.restore();
 
   drawDisplayPanel(ctx, game);

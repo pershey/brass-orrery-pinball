@@ -16,6 +16,7 @@ import { createBallCounts, countBonus } from './bonus.js';
 import { createTilt, nudgeTable, tickTilt, clearTilt } from './tilt.js';
 import { createMoonPhases, tickMoonPhases } from './moonPhases.js';
 import { loadHighScores, recordHighScore } from './highScores.js';
+import { createLogbook, writeLog, tickLogbook } from './logbook.js';
 import { handleTableEvent } from './switches.js';
 
 export const BALLS_PER_GAME = 3;
@@ -44,7 +45,8 @@ export function createGame(options = {}) {
     crossRamp: { left: 0, right: 0 },
     spinnerLit: 0,
     moon: createMoonPhases(),
-    supernova: 0,             // seconds of 3,000-point bumpers left
+    log: createLogbook(),
+    supernova: 0,            // seconds of 3,000-point bumpers left
     warps: 0,                 // where the wormhole's wheel of awards stands
     highScores: loadHighScores(),
     keepScores: options.keepScores ?? true,   // false for games the robot plays
@@ -89,6 +91,7 @@ export function startGame(game) {
   game.missions = createMissions();
   game.multiball = createMultiball();
   game.moon = createMoonPhases();
+  game.log = createLogbook();
   game.warps = 0;
   game.ball = 1;
   game.extraBalls = 0;
@@ -123,6 +126,7 @@ function afterBonus(game) {
   }
   game.phase = 'over';
   game.place = recordHighScore(game.highScores, game.board.score, game.keepScores);
+  writeLog(game.log, game.place >= 0 ? 'highScore' : 'gameOver');
   game.sounds.push('over');
 }
 
@@ -181,6 +185,7 @@ export function updateGame(game, input, dt = TICK) {
   const { table, held } = game;
   game.time += dt;
   tickScoreboard(game.board, dt);
+  if (game.phase !== 'over') tickLogbook(game.log, game.board.score, dt);
 
   if (game.phase === 'attract' || game.phase === 'over') {
     table.flippers[0].pressed = input.left;
@@ -214,7 +219,10 @@ export function updateGame(game, input, dt = TICK) {
     game.board.multiplier = tickMoonPhases(game.moon, dt);
     const missionNews = tickMissions(game.missions, dt);
     if (missionNews === 'expired') announce(game.board, 'MISSION OVER', 'Two ramps relight the observatory');
-    if (missionNews === 'alignmentOver') announce(game.board, 'ALIGNMENT OVER', 'The missions begin again');
+    if (missionNews === 'alignmentOver') {
+      announce(game.board, 'ALIGNMENT OVER', 'The missions begin again');
+      writeLog(game.log, 'alignmentOver');
+    }
   }
 
   held.left = input.left;

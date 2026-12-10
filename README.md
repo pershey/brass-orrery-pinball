@@ -20,9 +20,14 @@ sound are all written for it.
   real table: a ball flies up the playfield almost straight, then rolls back down gathering pace.
 - **Shots a person can time.** The fan of shots off a flipper swings fastest at its tip, so the table is laid
   out to the fan: the ramps sit where it is gentle and are two balls wide, the islands' bare points divide
-  ramp from orbit cleanly, and the bat's rubber holds a rolling ball back a little. Measured by flipping one
-  tick (8 ms) later each time, a ball rolling off the inlane gives about 80 ms to make the far ramp and 33 ms
-  to make the far orbit; a ball cradled and let go gives 100 ms and 50 ms.
+  ramp from orbit cleanly, the slingshots and the outlane shelves sit low to open the orbits' mouths, and the
+  bat's rubber holds a rolling ball back a little. Measured by flipping one tick (8 ms) later each time, a
+  ball rolling off the inlane gives about 80 ms to make the far ramp and 58 ms to make the far orbit; a ball
+  cradled and let go gives 108 ms and 67 ms.
+- **A logbook.** Each goal reached writes a line across the table for a few seconds: the first mission done
+  reads THE JOURNEY HAS ONLY BEGUN, the Grand Alignment NOW THE COSMOS IS WITHIN YOUR REACH. Missions,
+  multiball, super jackpots, full moons, supernovas and score landmarks each have their own lines, and the
+  last one is on the game-over plate.
 - **A ball with weight.** It does not glide over the playfield, it rolls on it. A ball that has just been struck
   or has bounced slips, and the playfield brakes it while its roll catches up; a ball that rebounds against its
   own roll loses much of its speed and curves a little as it bites. Rubber stops that roll, so the ball comes

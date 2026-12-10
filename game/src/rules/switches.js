@@ -9,6 +9,7 @@ import { startBallSaveClock } from './ballSave.js';
 import { BONUS_MAX_MULTIPLIER } from './bonus.js';
 import { waxMoon, PHASES_TO_FULL, MOONLIGHT_TIME } from './moonPhases.js';
 import { takeWarpAward } from './warpAwards.js';
+import { writeLog } from './logbook.js';
 import { serveBall } from '../table/plunger.js';
 
 const SCORING_SWITCHES = new Set(['bumper', 'sling', 'dropTarget', 'spin', 'topLane', 'inlane', 'outlane', 'ramp', 'orbit', 'saucer', 'moon', 'wormhole']);
@@ -29,8 +30,10 @@ function stepMission(game, event) {
   game.sounds.push('missionDone');
   if (result === 'all') {
     announce(game.board, 'GRAND ALIGNMENT', 'Every ramp and orbit scores 75,000');
+    writeLog(game.log, 'alignment');
   } else {
     announce(game.board, `${mission.name} COMPLETE`, `+${formatScore(paid)}`);
+    writeLog(game.log, 'mission', game.missions.done.filter(Boolean).length - 1);
   }
   if (game.missions.completed === EXTRA_BALL_AT_MISSIONS) {
     game.extraBalls++;
@@ -79,11 +82,13 @@ function scoreSaucer(game, event) {
   if (multiball.active && multiball.superLit) {
     const paid = awardPoints(board, collectSuperJackpot(multiball), event, 'SUPER JACKPOT');
     announce(board, 'SUPER JACKPOT', `+${formatScore(paid)}`);
+    writeLog(game.log, 'superJackpot');
     game.sounds.push('superJackpot');
   } else if (multiball.lockLit) {
     awardPoints(board, POINTS.lock, event);
     if (lockBall(multiball)) {
       announce(board, 'MULTIBALL', 'Both ramps score jackpots');
+      writeLog(game.log, 'multiball');
       serveBall(table, true);
       serveBall(table, true);
       startBallSaveClock(game.ballSave);
@@ -130,6 +135,7 @@ function waxMoonBy(game, phases, at) {
   awardPoints(game.board, POINTS.fullMoon, { x: at.x, y: at.y - 28 }, 'FULL MOON');
   game.board.multiplier = 2;
   announce(game.board, 'MOONLIGHT', `All scores doubled for ${MOONLIGHT_TIME} seconds`);
+  writeLog(game.log, 'fullMoon');
   game.sounds.push('fullMoon');
   return true;
 }
@@ -169,6 +175,7 @@ function scoreBumper(game, event) {
   if (game.counts.bumpers % SUPERNOVA_EVERY === 0) {
     game.supernova = SUPERNOVA_TIME;
     announce(game.board, 'SUPERNOVA', `Planets score ${formatScore(POINTS.supernovaBumper)} a hit`);
+    writeLog(game.log, 'supernova');
     game.sounds.push('supernova');
   }
   game.sounds.push('bumper');
