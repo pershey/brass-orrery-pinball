@@ -3,7 +3,7 @@
 //   Right flipper  /, D, right arrow, right shift, right mouse button
 //   Plunger        Space, down arrow, Enter, middle mouse button
 //   Nudge          X hits the table from the left, . (full stop) from the right, up arrow from below
-//   Pause  P          Mute  M          Music on/off  B          Full screen  F
+//   Pause  P          Mute  M          Music on/off  B          Full screen  F          Close view  V
 
 const KEY_ACTIONS = {
   KeyZ: 'left', KeyA: 'left', ArrowLeft: 'left', ShiftLeft: 'left',
@@ -11,12 +11,12 @@ const KEY_ACTIONS = {
   Space: 'plunge', ArrowDown: 'plunge', Enter: 'plunge', NumpadEnter: 'plunge',
   KeyX: 'nudgeLeft', Period: 'nudgeRight', ArrowUp: 'nudgeUp',
 };
-const KEY_TOGGLES = { KeyP: 'pause', KeyM: 'mute', KeyB: 'music', KeyF: 'fullscreen' };
+const KEY_TOGGLES = { KeyP: 'pause', KeyM: 'mute', KeyB: 'music', KeyF: 'fullscreen', KeyV: 'view' };
 const MOUSE_ACTIONS = ['left', 'plunge', 'right'];
 
 /**
  * Listens on the page and returns the live button state. `onToggle` hears the one-shot keys (pause, mute,
- * music, fullscreen), every 'gesture', and 'away' when the window loses the player's attention. `onType`,
+ * music, fullscreen, view), every 'gesture', and 'away' when the window loses the player's attention. `onType`,
  * when given, is offered each key first and returns true to keep it for itself (typing a name).
  */
 export function listenForControls(target, onToggle, onType = null) {

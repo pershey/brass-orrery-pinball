@@ -1,6 +1,6 @@
 [
   { "name": "1-multiball.jpg", "query": "?shot=multiball" },
-  { "name": "2-mission.jpg", "query": "?shot=mission" },
-  { "name": "3-plunge.jpg", "query": "?shot=plunge" },
-  { "name": "4-bonus.jpg", "query": "?shot=bonus" }
+  { "name": "2-planets.jpg", "query": "?shot=planets" },
+  { "name": "3-flippers.jpg", "query": "?shot=flippers" },
+  { "name": "4-logbook.jpg", "query": "?shot=logbook" }
 ]

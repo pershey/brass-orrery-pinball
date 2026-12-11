@@ -109,9 +109,10 @@ function paintControls(ctx) {
     [['SPACE'], 'PLUNGER · HOLD, RELEASE'],
     [['X', '.', '↑'], 'NUDGE · FROM LEFT, RIGHT, BELOW'],
     [['P'], 'PAUSE', ['M'], 'MUTE', ['B'], 'MUSIC', ['F'], 'FULL'],
+    [['V'], 'CLOSE VIEW · THE CAMERA FOLLOWS THE BALL'],
   ];
   rows.forEach((row, index) => {
-    const y = top + 64 + index * 29;
+    const y = top + 62 + index * 27;
     let at = x;
     for (let part = 0; part < row.length; part += 2) {
       for (const legend of row[part]) at = paintKey(ctx, legend, at, y);
@@ -120,10 +121,10 @@ function paintControls(ctx) {
     }
   });
   for (const [button, row] of [['left', 0], ['right', 1]]) {
-    drawLabel(ctx, `or ${button} mouse button`, side.x + side.width - 22, top + 65 + row * 29, 13, COLORS.dim, { align: 'right', weight: 'normal' });
+    drawLabel(ctx, `or ${button} mouse button`, side.x + side.width - 22, top + 63 + row * 27, 13, COLORS.dim, { align: 'right', weight: 'normal' });
   }
-  const facts = ['2 flippers · 3 pop bumpers · 2 ramps · 2 orbits · spinner', 'orbiting moon · wormhole · 4 drop targets · saucer locks', '3-ball multiball · 4 missions · combos · kickback · stargate'];
-  facts.forEach((fact, index) => drawLabel(ctx, fact, x, top + 200 + index * 15.5, 13, COLORS.dim, { align: 'left', weight: 'normal', spacing: 0.5 }));
+  const facts = ['2 flippers · 3 pop bumpers · 2 ramps · 2 orbits · spinner · moon', 'wormhole · 4 drop targets · 3-ball multiball · 4 missions · combos'];
+  facts.forEach((fact, index) => drawLabel(ctx, fact, x, top + 219 + index * 14.5, 12, COLORS.dim, { align: 'left', weight: 'normal', spacing: 0.3 }));
 }
 
 export function paintCabinet(ctx) {

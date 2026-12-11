@@ -10,6 +10,12 @@ sound are all written for it.
 
 ![Three-ball multiball on Brass Orrery](screenshots/1-multiball.jpg)
 
+Press `V` for the close view: the table fills the window and a camera follows the lowest ball.
+
+| | | |
+|---|---|---|
+| ![The planets, close](screenshots/2-planets.jpg) | ![The flippers, close](screenshots/3-flippers.jpg) | ![A line from the logbook](screenshots/4-logbook.jpg) |
+
 ## The table
 
 - **Two flippers** driven by a coil that accelerates through the stroke. The ball takes the speed of the spot it
@@ -85,6 +91,7 @@ ball is in play and again in multiball, Grand Alignment and Moonlight.
 | Plunger | hold and release `Space` (or down arrow, `Enter`, the middle mouse button) |
 | Nudge | `X` hits the table from the left, `.` from the right, up arrow from below |
 | Pause / mute / music on or off / full screen | `P` / `M` / `B` / `F` |
+| Cabinet view / close view | `V` (the close view fills the window with the table; its camera follows the lowest ball and rests at the flippers) |
 | Sign a high score | type a name on the game-over plate (it is remembered) |
 
 The game pauses itself when its window loses focus.
@@ -99,7 +106,8 @@ The game pauses itself when its window loses focus.
 - `game/src/rules/`: one file for each rule; `switches.js` is the rule sheet in code.
 - `game/src/audio/`: the mixer, the two voices, the effect recipes and the song.
 - `game/src/render/`: Canvas 2D; the night sky, the playfield, the ramps and the glass panels are painted once
-  into layers.
+  into layers. `drawFrame.js` draws the same table in two views, the whole cabinet or the close view
+  (`closeView.js`: the camera and the score bar).
 - `game/src/demo/`: a robot player. `tools/soak.mjs` plays whole games with it, without a browser, and fails if a
   ball is ever lost through a wall, stuck, or not a number. The screenshots are moments from its games.
 

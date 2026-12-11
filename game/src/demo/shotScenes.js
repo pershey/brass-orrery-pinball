@@ -43,7 +43,42 @@ export const SHOT_SCENES = {
     seed: 1,
     when: (game) => game.phase === 'bonus' && game.bonus.lines.length >= 6 && game.bonus.multiplier >= 2 && game.bonusTimer < 2.2,
   },
+  // The close view at the top of the table: the ball among the planets, one of them just struck, a score
+  // popup in the air and a ramp or combo lamp lit.
+  planets: {
+    seed: 13,
+    view: 'close',
+    when: (game) => lowestBall(game) !== null && amongBumpers(lowestBall(game)) && lowestBall(game).y > 250 && lowestBall(game).y < 300 && Math.abs(lowestBall(game).vy) < 150
+      && game.table.bumpers.some((bumper) => bumper.flash > 0.6) && game.board.popups.some((popup) => popup.age < 0.5)
+      && (game.combo.timeLeft > 0 || game.crossRamp.left > 0 || game.crossRamp.right > 0)
+      && game.missions.active >= 0 && game.board.score > 1000000,
+  },
+  // The close view at the flippers: a flipper up, the ball it has just struck on its way to a lit shot.
+  flippers: {
+    seed: 1,
+    view: 'close',
+    when: (game) => lowestBall(game) !== null && !lowestBall(game).rail && lowestBall(game).y > 780 && lowestBall(game).y < 850
+      && lowestBall(game).x > 180 && lowestBall(game).x < 420 && lowestBall(game).vy < -500
+      && game.table.flippers.some((flipper) => flipper.pressed && flipper.angle === flipper.raised)
+      && game.multiball.active && game.table.balls.length >= 2 && game.board.score > 1000000,
+  },
+  // The close view in the middle of the table: a line from the logbook across the orrery's dial, a mission
+  // under way.
+  logbook: {
+    seed: 5,
+    view: 'close',
+    when: (game) => game.log.entry !== null && game.log.entry.age > 0.9 && game.log.entry.age < 3.2
+      && lowestBall(game) !== null && !lowestBall(game).rail && lowestBall(game).y > 500 && lowestBall(game).y < 600
+      && Math.abs(lowestBall(game).vy) < 250 && game.missions.active >= 0,
+  },
 };
+
+/** The ball the close view's camera follows: the lowest one that nothing holds. */
+function lowestBall(game) {
+  let lowest = null;
+  for (const ball of game.table.balls) if (!ball.heldBy && (!lowest || ball.y > lowest.y)) lowest = ball;
+  return lowest;
+}
 
 /** Plays games from the scene's seed on, robot at the flippers, and returns the first game state that fits. */
 export function stageShotScene(name, firstSeed = null) {
@@ -55,8 +90,8 @@ export function stageShotScene(name, firstSeed = null) {
     while (game.time < MAX_GAME_SECONDS && game.phase !== 'over') {
       updateGame(game, autoPlay(player, game, TICK), TICK);
       game.sounds.length = 0;
-      if (scene.when(game)) return { game, seed, found: true };
+      if (scene.when(game)) return { game, seed, found: true, view: scene.view ?? 'cabinet' };
     }
   }
-  return { game: createGame({ seed: start, keepScores: false }), seed: start, found: false };
+  return { game: createGame({ seed: start, keepScores: false }), seed: start, found: false, view: 'cabinet' };
 }

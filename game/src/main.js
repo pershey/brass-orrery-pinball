@@ -2,11 +2,12 @@
 // a second while the renderer draws every frame.
 //   index.html              play
 //   index.html?demo=1       watch the robot player
+//   index.html?view=close   start in the close view (V switches views in play)
 //   index.html?shot=<name>  draw one frame of a screenshot scene (see demo/shotScenes.js)
 
 import { createGame, updateGame, typeSignature } from './rules/game.js';
 import { TICK } from './physics/world.js';
-import { createRenderer, drawFrame } from './render/drawFrame.js';
+import { createRenderer, drawFrame, toggleCloseView } from './render/drawFrame.js';
 import { listenForControls } from './input/controls.js';
 import { unlockAudio, toggleMute, toggleMusic } from './audio/mixer.js';
 import { playSounds } from './audio/sfx.js';
@@ -20,10 +21,12 @@ const canvas = document.getElementById('table');
 const status = document.getElementById('status');
 const params = new URLSearchParams(location.search);
 const renderer = createRenderer(canvas);
+renderer.close = params.get('view') === 'close';
 
 function showShotScene(name) {
   const seed = params.has('seed') ? Number(params.get('seed')) : null;
   const staged = stageShotScene(name, seed);
+  if (staged.view === 'close') renderer.close = true;
   drawFrame(renderer, staged.game);
   addEventListener('resize', () => drawFrame(renderer, staged.game));
   status.textContent = `Scene ${name}: seed ${staged.seed}, ${staged.game.time.toFixed(2)} s into the game, score ${staged.game.board.score}`;
@@ -52,6 +55,7 @@ function play() {
     if (what === 'mute' && audio.mixer) status.textContent = toggleMute(audio.mixer) ? 'Sound off' : 'Sound on';
     if (what === 'music' && audio.mixer) status.textContent = toggleMusic(audio.mixer) ? 'Music on' : 'Music off';
     if (what === 'fullscreen') toggleFullScreen();
+    if (what === 'view') status.textContent = toggleCloseView(renderer) ? 'Close view' : 'Cabinet view';
   }, (key, held) => typeSignature(game, key, held));
 
   let announced = '';
